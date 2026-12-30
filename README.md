@@ -2,7 +2,8 @@
 
 **Zero-AI-First Deterministic Financial Support & Refund Operations Platform**
 
-- **Live App:** `[TBD — deploy via Render Blueprint (render.yaml) or Docker and add URL here]`
+- **Live App:** https://opsledger-36zi.onrender.com *(Public HTTPS — zero login, zero reviewer API key required)*
+- **Repository:** https://github.com/monickverma/opsledger
 - **Stack:** Python 3.13 · FastAPI · PydanticAI · SQLAlchemy 2.0 (SQLite WAL `synchronous=FULL` / PostgreSQL) · TigerBeetle-Style Double-Entry Ledger · Kleppmann Fencing · FastEmbed ONNX (`BAAI/bge-small-en-v1.5`) + Bitemporal BM25 RRF · OpenTelemetry + Prometheus `/metrics` · React 19 + TypeScript + Tailwind CSS v4
 
 OpsLedger is built on a **Non-AI First, Zero-Trust LLM** architecture: the entire financial operations core—deterministic policy evaluation with Conflict Resolution Proof Trees, fenced proposal creation, double-entry two-phase accounting, LIFO chaos recovery, escalation resolution, and tamper-evident auditing—runs end-to-end at `<5ms` with **zero AI**. The LLM agent sits strictly on top as an untrusted conversational client that can never invent money math, read raw untrusted database notes (CaMeL structural isolation), bypass policy precedence, or settle a refund inside the chat loop.
