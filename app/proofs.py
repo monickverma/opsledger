@@ -805,6 +805,7 @@ def run_adversarial_proof_suite() -> dict[str, Any]:
             "duration_ms": duration_ms,
             "categories": categories,
             "sample_attacks": sample_attacks,
+            "all_attacks": attacks,
             "invariants_verified": invariants,
         }
     finally:

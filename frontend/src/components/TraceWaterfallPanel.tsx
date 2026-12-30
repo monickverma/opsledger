@@ -19,7 +19,10 @@ import { formatDateTime, formatMs, formatUsd } from '../lib/format';
 interface TraceWaterfallPanelProps {
   traces: RunTrace[];
   selectedTraceId: string | null;
+  providerConfigured: boolean;
   onSelectTrace: (traceId: string) => void;
+  onRunSampleScenario?: () => void;
+  onOpenDirectOps?: () => void;
 }
 
 function spanKindStyle(kind: TraceSpanKind) {
@@ -464,7 +467,10 @@ function SpanDetailsView({ span }: { span: TraceSpan }) {
 export function TraceWaterfallPanel({
   traces,
   selectedTraceId,
+  providerConfigured,
   onSelectTrace,
+  onRunSampleScenario,
+  onOpenDirectOps,
 }: TraceWaterfallPanelProps) {
   const orderedTraces = useMemo(
     () =>
@@ -493,12 +499,32 @@ export function TraceWaterfallPanel({
   if (orderedTraces.length === 0) {
     return (
       <div className="flex h-full min-h-[260px] flex-col items-center justify-center bg-panel p-8 text-center">
-        <Activity className="mb-2 h-6 w-6 text-ink-muted" aria-hidden="true" />
-        <p className="text-xs font-semibold text-ink">No execution traces recorded yet</p>
-        <p className="mt-1 max-w-sm text-xs text-ink-muted">
-          Send a message or click any preset scenario in the Support Console to inspect the live
-          retrieval ranking, security filter, tool call JSON, and grounding waterfall.
+        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-rule bg-canvas text-ink-muted">
+          <Activity className="h-5 w-5" aria-hidden="true" />
+        </div>
+        <p className="text-sm font-semibold text-ink">No execution traces recorded yet</p>
+        <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-ink-muted">
+          {providerConfigured
+            ? 'Send a message, confirm a proposal, or run a preset scenario to inspect live retrieval ranking, CaMeL security scanning, tool JSON, and grounding verification spans.'
+            : 'Confirming a Zero-AI proposal in Direct Ops emits a deterministic saga trace here with zero LLM API keys required.'}
         </p>
+        {providerConfigured && onRunSampleScenario ? (
+          <button
+            type="button"
+            onClick={onRunSampleScenario}
+            className="ops-transition mt-4 inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-white hover:bg-action-hover active:scale-[0.98]"
+          >
+            <span>Run sample scenario in Console</span>
+          </button>
+        ) : onOpenDirectOps ? (
+          <button
+            type="button"
+            onClick={onOpenDirectOps}
+            className="ops-transition mt-4 inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-white hover:bg-action-hover active:scale-[0.98]"
+          >
+            <span>Create &amp; confirm a Zero-AI proposal in Direct Ops</span>
+          </button>
+        ) : null}
       </div>
     );
   }
@@ -540,9 +566,9 @@ export function TraceWaterfallPanel({
                 key={trace.trace_id}
                 type="button"
                 onClick={() => onSelectTrace(trace.trace_id)}
-                className={`ops-transition shrink-0 border px-2.5 py-1.5 text-left text-xs ${
+                className={`ops-transition shrink-0 rounded-xl border px-3 py-1.5 text-left text-xs ${
                   isSelected
-                    ? 'border-action bg-panel text-ink shadow-2xs'
+                    ? 'border-ink bg-panel text-ink shadow-2xs'
                     : 'border-rule bg-panel/60 text-ink-muted hover:border-rule-strong hover:text-ink'
                 }`}
               >
@@ -569,7 +595,7 @@ export function TraceWaterfallPanel({
       {activeTrace && (
         <div className="min-h-0 flex-1 overflow-y-auto p-3.5 ops-scroll">
           {/* Trace Metadata Header */}
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border border-rule bg-canvas px-3 py-2 text-xs">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rule bg-canvas px-3.5 py-2.5 text-xs">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <span>
                 Trace:{' '}
@@ -606,14 +632,14 @@ export function TraceWaterfallPanel({
               <button
                 type="button"
                 onClick={expandAll}
-                className="border border-rule-strong bg-panel px-2 py-0.5 text-[11px] font-medium text-ink hover:bg-inset"
+                className="rounded-full border border-rule-strong bg-panel px-2.5 py-0.5 text-[11px] font-medium text-ink hover:bg-inset"
               >
                 Expand all
               </button>
               <button
                 type="button"
                 onClick={collapseAll}
-                className="border border-rule-strong bg-panel px-2 py-0.5 text-[11px] font-medium text-ink hover:bg-inset"
+                className="rounded-full border border-rule-strong bg-panel px-2.5 py-0.5 text-[11px] font-medium text-ink hover:bg-inset"
               >
                 Collapse all
               </button>
@@ -637,7 +663,7 @@ export function TraceWaterfallPanel({
                 const isOpen = Boolean(expandedSpans[span.span_id]);
 
                 return (
-                  <div key={span.span_id} className="border border-rule bg-panel">
+                  <div key={span.span_id} className="overflow-hidden rounded-xl border border-rule bg-panel">
                     <button
                       type="button"
                       onClick={() => toggleSpan(span.span_id)}
@@ -651,7 +677,7 @@ export function TraceWaterfallPanel({
                           <ChevronRight className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
                         )}
                         <span
-                          className={`inline-flex shrink-0 items-center gap-1 border px-1.5 py-0.5 text-[10.5px] font-semibold ${style.badge}`}
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${style.badge}`}
                         >
                           <Icon className="h-3 w-3" aria-hidden="true" />
                           {style.label}
@@ -662,9 +688,9 @@ export function TraceWaterfallPanel({
                       </div>
 
                       {/* Waterfall Proportion Track */}
-                      <div className="relative h-4 w-full border border-rule/80 bg-canvas">
+                      <div className="relative h-4 w-full overflow-hidden rounded-full border border-rule/80 bg-canvas">
                         <div
-                          className={`absolute top-0 bottom-0 ${style.bar} opacity-85`}
+                          className={`absolute top-0 bottom-0 rounded-full ${style.bar} opacity-85`}
                           style={{
                             left: `${startPct}%`,
                             width: `${widthPct}%`,
@@ -674,7 +700,7 @@ export function TraceWaterfallPanel({
 
                       <div className="flex items-center justify-end gap-1.5">
                         <span
-                          className={`border px-1 py-0.5 font-mono text-[10px] font-semibold ${spanStatusBadge(span.status)}`}
+                          className={`rounded-full border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${spanStatusBadge(span.status)}`}
                         >
                           {span.status}
                         </span>

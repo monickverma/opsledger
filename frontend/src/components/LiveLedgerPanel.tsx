@@ -45,6 +45,7 @@ interface LiveLedgerPanelProps {
   onTamperDemo: () => void;
   onOpenProposalModal: (proposal: ProposalRow) => void;
   onQuickQueryOrder: (order: OrderRow) => void;
+  onEvaluateInDirectOps?: (order: OrderRow) => void;
 }
 
 const PAGE_SIZE = 10;
@@ -78,6 +79,7 @@ export function LiveLedgerPanel({
   onTamperDemo,
   onOpenProposalModal,
   onQuickQueryOrder,
+  onEvaluateInDirectOps,
 }: LiveLedgerPanelProps) {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -130,7 +132,7 @@ export function LiveLedgerPanel({
       (r) =>
         r.refund_id.toLowerCase().includes(q) ||
         r.order_id.toLowerCase().includes(q) ||
-        r.proposal_id.toLowerCase().includes(q) ||
+        (r.proposal_id ?? '').toLowerCase().includes(q) ||
         r.idempotency_key.toLowerCase().includes(q) ||
         (r.gateway_txn_id ?? '').toLowerCase().includes(q) ||
         r.status.toLowerCase().includes(q),
@@ -411,7 +413,7 @@ export function LiveLedgerPanel({
               type="button"
               disabled={busyLedgerAction !== null}
               onClick={onVerifyLedger}
-              className="ops-transition inline-flex min-h-[34px] items-center gap-1.5 border border-verify bg-verify px-2.5 py-1 text-xs font-semibold text-white hover:bg-verify/90 active:translate-y-px disabled:opacity-50"
+              className="ops-transition inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-verify bg-verify px-3 py-1 text-xs font-semibold text-white hover:bg-verify/90 active:scale-[0.98] disabled:opacity-50"
             >
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{busyLedgerAction === 'verify' ? 'Verifying…' : 'Verify Chain'}</span>
@@ -420,7 +422,7 @@ export function LiveLedgerPanel({
               type="button"
               disabled={busyLedgerAction !== null || auditLedger.length === 0}
               onClick={onTamperDemo}
-              className="ops-transition inline-flex min-h-[34px] items-center gap-1.5 border border-danger bg-panel px-2.5 py-1 text-xs font-semibold text-danger hover:bg-danger hover:text-white active:translate-y-px disabled:opacity-50"
+              className="ops-transition inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-danger bg-panel px-3 py-1 text-xs font-semibold text-danger hover:bg-danger hover:text-white active:scale-[0.98] disabled:opacity-50"
             >
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{busyLedgerAction === 'tamper' ? 'Tampering…' : 'Tamper Test'}</span>
@@ -574,13 +576,24 @@ export function LiveLedgerPanel({
                                   </div>
                                 )}
                               </div>
-                              <button
-                                type="button"
-                                onClick={() => onQuickQueryOrder(order)}
-                                className="ops-transition shrink-0 border border-action bg-panel px-2.5 py-1.5 text-xs font-medium text-action hover:bg-action hover:text-white"
-                              >
-                                Ask agent about {order.order_id}
-                              </button>
+                              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                                {onEvaluateInDirectOps && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onEvaluateInDirectOps(order)}
+                                    className="ops-transition rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-white hover:bg-action-hover"
+                                  >
+                                    Evaluate in Direct Ops
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => onQuickQueryOrder(order)}
+                                  className="ops-transition rounded-full border border-rule-strong bg-panel px-3 py-1.5 text-xs font-medium text-ink hover:bg-inset"
+                                >
+                                  Ask agent about {order.order_id}
+                                </button>
+                              </div>
                             </div>
                           </td>
                         </tr>

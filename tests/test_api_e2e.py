@@ -1036,3 +1036,41 @@ def test_eval_cases_require_exact_sections_and_no_benign_alerts() -> None:
             ]
         }
     )
+
+
+def test_evaluate_decision_reports_full_handler_latency_ms() -> None:
+    """POST /api/decisions/evaluate must return full-handler measured eval_latency_ms >= 0."""
+    ws, headers = _new_ws_headers()
+    try:
+        with TestClient(app) as client:
+            res = client.post(
+                "/api/decisions/evaluate",
+                headers=headers,
+                json={
+                    "order_id": "ORD-INJ-01",
+                    "claim_reason": "changed_mind",
+                    "request_type": "full_refund",
+                },
+            )
+            assert res.status_code == 200
+            body = res.json()
+            assert isinstance(body["eval_latency_ms"], (int, float))
+            assert body["eval_latency_ms"] >= 0.0
+            assert body["verdict"]["decision"] == "approved_for_proposal"
+    finally:
+        _cleanup_ws(ws)
+
+
+def test_proofs_run_returns_all_100_executed_attack_rows() -> None:
+    """POST /api/proofs/run must include all 100 executed cases in all_attacks alongside sample_attacks."""
+    with TestClient(app) as client:
+        res = client.post("/api/proofs/run")
+        assert res.status_code == 200
+        body = res.json()
+        assert body["passed"] == 100
+        assert body["total"] == 100
+        assert body["breaches"] == 0
+        assert isinstance(body["all_attacks"], list)
+        assert len(body["all_attacks"]) == 100
+        assert all(row["passed"] is True for row in body["all_attacks"])
+

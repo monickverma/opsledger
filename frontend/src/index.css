@@ -1,40 +1,41 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Orbit / QClay Editorial Light Gallery Palette */
-  --color-canvas: #f8f8fa;
+  /* Editorial Gallery Light Palette (Orbit-inspired atmosphere + mineral cobalt semantics) */
+  --color-canvas: #f7f7f9;
   --color-panel: #ffffff;
-  --color-inset: #f2f3f6;
-  --color-ink: #111113;
-  --color-ink-secondary: #43464f;
-  --color-ink-muted: #767a86;
-  --color-rule: #e6e8ee;
-  --color-rule-strong: #d5d8e2;
+  --color-inset: #f0f2f6;
+  --color-ink: #101114;
+  --color-ink-secondary: #484c58;
+  --color-ink-muted: #767b89;
+  --color-rule: #e4e6ed;
+  --color-rule-strong: #d2d6e0;
 
-  /* Semantic Status & Accent Tokens */
-  --color-verify: #0f6e56;
-  --color-verify-bg: #ecfaf5;
-  --color-verify-border: #b3e5d5;
+  /* Semantic Status & Meaning Tokens */
+  --color-verify: #0d6e55;
+  --color-verify-bg: #ecf9f4;
+  --color-verify-border: #b4e3d4;
 
-  --color-action: #111113;
-  --color-action-hover: #28282f;
-  --color-action-bg: #f1f2f7;
-  --color-action-border: #d5d8e4;
+  --color-action: #101114;
+  --color-action-hover: #262830;
+  --color-action-bg: #eef1f7;
+  --color-action-border: #cfd5e3;
 
-  --color-iris: #6355e8;
-  --color-iris-bg: #f3f1ff;
-  --color-iris-border: #dad4fe;
+  /* Mineral Cobalt Accent (drawn from atmospheric horizon sky — never preset purple) */
+  --color-iris: #2b4cc4;
+  --color-iris-bg: #edf2ff;
+  --color-iris-border: #c6d4fb;
 
-  --color-chaos: #c2410c;
-  --color-chaos-bg: #fff6ed;
-  --color-chaos-border: #f8caa3;
+  --color-chaos: #b94a12;
+  --color-chaos-bg: #fff5ed;
+  --color-chaos-border: #f5c6a3;
 
-  --color-danger: #c81e1e;
+  --color-danger: #c22026;
   --color-danger-bg: #fef2f2;
-  --color-danger-border: #f7c5c5;
+  --color-danger-border: #f6c2c4;
 }
 
 @layer base {
@@ -42,6 +43,7 @@
     font-family: var(--font-sans);
     background-color: var(--color-canvas);
     color: var(--color-ink);
+    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -50,7 +52,7 @@
   body {
     margin: 0;
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip;
     background-color: var(--color-canvas);
     color: var(--color-ink);
   }
@@ -68,89 +70,221 @@
   button:disabled {
     cursor: not-allowed;
   }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-panel);
+  }
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
+@layer components {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
 
-/* Orbit-inspired Frosted Glass Surfaces */
-.orbit-glass {
-  background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  box-shadow:
-    0 12px 32px -12px rgba(17, 17, 19, 0.12),
-    0 1px 2px rgba(17, 17, 19, 0.04);
-}
+  /* Sculptural Editorial Display Headlines */
+  .editorial-display {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    line-height: 1.03;
+    letter-spacing: -0.038em;
+    text-wrap: balance;
+  }
 
-.orbit-glass-subtle {
-  background: rgba(255, 255, 255, 0.74);
-  backdrop-filter: blur(14px) saturate(130%);
-  -webkit-backdrop-filter: blur(14px) saturate(130%);
-  border: 1px solid rgba(255, 255, 255, 0.64);
-  box-shadow: 0 6px 20px -10px rgba(17, 17, 19, 0.1);
-}
+  .editorial-heading {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
 
-.orbit-aurora-pastel {
-  background:
-    radial-gradient(120% 90% at 12% 20%, rgba(171, 194, 232, 0.85) 0%, transparent 55%),
-    radial-gradient(100% 90% at 88% 15%, rgba(203, 192, 229, 0.78) 0%, transparent 58%),
-    radial-gradient(110% 80% at 52% 88%, rgba(174, 206, 197, 0.82) 0%, transparent 60%),
-    linear-gradient(135deg, #eceef5 0%, #dfe7ec 50%, #eae7f3 100%);
-}
+  /* Frosted Gallery Glass Surfaces */
+  .orbit-glass {
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(22px) saturate(145%);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow:
+      0 20px 48px -20px rgba(16, 17, 20, 0.18),
+      0 2px 6px rgba(16, 17, 20, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
 
-.orbit-aurora-dusk {
-  background:
-    radial-gradient(110% 80% at 15% 20%, rgba(72, 82, 128, 0.7) 0%, transparent 58%),
-    radial-gradient(90% 90% at 85% 30%, rgba(125, 114, 152, 0.55) 0%, transparent 58%),
-    linear-gradient(140deg, #161820 0%, #1d2130 55%, #191a22 100%);
-}
+  .orbit-glass-subtle {
+    background: rgba(255, 255, 255, 0.74);
+    backdrop-filter: blur(16px) saturate(135%);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
+    border: 1px solid rgba(255, 255, 255, 0.66);
+    box-shadow: 0 10px 28px -14px rgba(16, 17, 20, 0.12);
+  }
 
-/* Clearinghouse hazard striping for armed Chaos Mode banner */
-.chaos-rail-stripes {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(194, 65, 12, 0.06),
-    rgba(194, 65, 12, 0.06) 8px,
-    transparent 8px,
-    transparent 16px
-  );
-}
+  .orbit-glass-dark {
+    background: rgba(20, 22, 27, 0.68);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 28px 60px -24px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
 
-/* Authorization slip subtle perforated ledger divider */
-.ledger-perforation {
-  background-image: radial-gradient(circle, var(--color-rule-strong) 1.2px, transparent 1.2px);
-  background-size: 9px 4px;
-  background-repeat: repeat-x;
-  background-position: center;
-}
+  /* iOS-26-inspired Liquid Glass Refractive Navigation Droplet */
+  .liquid-droplet {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(255, 255, 255, 0.80) 52%,
+      rgba(244, 247, 255, 0.92) 100%
+    );
+    box-shadow:
+      0 10px 26px -10px rgba(16, 17, 20, 0.34),
+      0 2px 6px rgba(16, 17, 20, 0.09),
+      inset 0 1.5px 0 rgba(255, 255, 255, 1),
+      inset 0 -2px 3px rgba(16, 17, 20, 0.08),
+      inset 2px 0 3px rgba(56, 189, 248, 0.24),
+      inset -2px 0 3px rgba(251, 146, 60, 0.20);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    will-change: transform, width;
+  }
 
-/* Remotion-inspired spring easing & micro-motion */
-.ops-transition {
-  transition-property: color, background-color, border-color, opacity, transform, box-shadow;
-  transition-duration: 210ms;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
+  /* Prismatic Caustic Dispersion Rim along the curved liquid meniscus (flares during motion/scrub) */
+  .liquid-chroma-rim {
+    opacity: 0.28;
+    background:
+      radial-gradient(115% 95% at 4% 50%, rgba(56, 189, 248, 0.46) 0%, transparent 34%),
+      radial-gradient(115% 95% at 96% 50%, rgba(251, 146, 60, 0.40) 0%, transparent 34%),
+      radial-gradient(85% 60% at 24% 4%, rgba(139, 92, 246, 0.32) 0%, transparent 48%),
+      radial-gradient(85% 60% at 76% 96%, rgba(16, 185, 129, 0.28) 0%, transparent 48%);
+    transition: opacity 200ms ease;
+  }
 
-.ops-card-lift {
-  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 200ms ease;
-}
+  /* Top-left optical Fresnel glare crescent */
+  .liquid-specular {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(255, 255, 255, 0.18) 28%,
+      transparent 55%,
+      rgba(255, 255, 255, 0.32) 100%
+    );
+  }
 
-.ops-card-lift:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow:
-    0 14px 30px -14px rgba(17, 17, 19, 0.16),
-    0 2px 6px rgba(17, 17, 19, 0.05);
+  /* High-craft CSS Fallbacks when WebGL is disabled or reduced motion applies */
+  .orbit-aurora-hero,
+  .orbit-aurora-pastel {
+    background:
+      radial-gradient(125% 95% at 15% 24%, rgba(169, 193, 225, 0.88) 0%, transparent 56%),
+      radial-gradient(105% 88% at 86% 22%, rgba(200, 194, 219, 0.80) 0%, transparent 58%),
+      radial-gradient(120% 78% at 48% 82%, rgba(132, 165, 148, 0.72) 0%, transparent 62%),
+      linear-gradient(155deg, #dce5f0 0%, #c8d6d8 48%, #778379 100%);
+  }
+
+  .orbit-aurora-sage {
+    background:
+      radial-gradient(115% 90% at 22% 20%, rgba(154, 181, 152, 0.82) 0%, transparent 58%),
+      radial-gradient(100% 85% at 82% 72%, rgba(214, 202, 184, 0.78) 0%, transparent 60%),
+      linear-gradient(135deg, #cbd5ca 0%, #98ab95 52%, #dce1da 100%);
+  }
+
+  .orbit-aurora-stone {
+    background:
+      radial-gradient(120% 90% at 25% 25%, rgba(196, 178, 164, 0.82) 0%, transparent 58%),
+      radial-gradient(100% 85% at 78% 76%, rgba(112, 134, 125, 0.76) 0%, transparent 60%),
+      linear-gradient(145deg, #d7cec8 0%, #869891 55%, #c7c9ce 100%);
+  }
+
+  .orbit-aurora-periwinkle {
+    background:
+      radial-gradient(120% 90% at 18% 24%, rgba(160, 179, 214, 0.86) 0%, transparent 56%),
+      radial-gradient(100% 90% at 85% 75%, rgba(196, 182, 207, 0.82) 0%, transparent 58%),
+      linear-gradient(135deg, #cad6e8 0%, #b3c2dc 50%, #d9d0df 100%);
+  }
+
+  .orbit-aurora-dusk {
+    background:
+      radial-gradient(115% 80% at 18% 18%, rgba(145, 160, 198, 0.65) 0%, transparent 58%),
+      radial-gradient(95% 85% at 84% 32%, rgba(173, 165, 196, 0.45) 0%, transparent 58%),
+      radial-gradient(110% 70% at 50% 88%, rgba(62, 68, 56, 0.85) 0%, transparent 65%),
+      linear-gradient(175deg, #9faec8 0%, #66707a 42%, #242923 76%, #141715 100%);
+  }
+
+  /* Clearinghouse hazard striping for armed Chaos Mode banner */
+  .chaos-rail-stripes {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(185, 74, 18, 0.065),
+      rgba(185, 74, 18, 0.065) 8px,
+      transparent 8px,
+      transparent 16px
+    );
+  }
+
+  /* Authorization slip subtle perforated ledger divider */
+  .ledger-perforation {
+    background-image: radial-gradient(circle, var(--color-rule-strong) 1.2px, transparent 1.2px);
+    background-size: 9px 4px;
+    background-repeat: repeat-x;
+    background-position: center;
+  }
+
+  /* Tactile Transitions (Remotion critically-damped curve) */
+  .ops-transition {
+    transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+    transition-duration: 220ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ops-card-lift {
+    transition:
+      transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 200ms ease;
+  }
+
+  .ops-card-lift:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow:
+      0 18px 36px -18px rgba(16, 17, 20, 0.2),
+      0 2px 6px rgba(16, 17, 20, 0.05);
+  }
+
+  .animate-ops-reveal {
+    animation: ops-reveal 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-hero-stage {
+    animation: hero-stage-in 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .ops-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #cfd4df transparent;
+  }
+
+  .ops-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .ops-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .ops-scroll::-webkit-scrollbar-thumb {
+    background-color: #cfd4df;
+    border-radius: 9999px;
+  }
+
+  .ops-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: #9fa7b8;
+  }
 }
 
 @keyframes ops-reveal {
   from {
     opacity: 0;
-    transform: translateY(7px) scale(0.992);
+    transform: translateY(10px) scale(0.992);
   }
   to {
     opacity: 1;
@@ -158,32 +292,15 @@
   }
 }
 
-.animate-ops-reveal {
-  animation: ops-reveal 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* Crisp custom scrollbars for internal panels and tables */
-.ops-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: #d2d6e0 transparent;
-}
-
-.ops-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-.ops-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.ops-scroll::-webkit-scrollbar-thumb {
-  background-color: #d2d6e0;
-  border-radius: 9999px;
-}
-
-.ops-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: #a6adbd;
+@keyframes hero-stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

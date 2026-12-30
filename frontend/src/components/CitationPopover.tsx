@@ -43,7 +43,7 @@ export function CitationPopover({ citation, onClose }: CitationPopoverProps) {
       onClick={onClose}
     >
       <div
-        className="animate-ops-reveal w-full max-w-lg border border-rule-strong bg-panel text-ink shadow-xl"
+        className="animate-ops-reveal w-full max-w-lg overflow-hidden rounded-2xl border border-rule-strong bg-panel text-ink shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3 border-b border-rule bg-inset/60 px-4 py-3">
@@ -106,7 +106,7 @@ export function CitationPopover({ citation, onClose }: CitationPopoverProps) {
           <button
             type="button"
             onClick={onClose}
-            className="ops-transition border border-rule-strong bg-panel px-3 py-1.5 text-xs font-medium text-ink hover:bg-inset active:translate-y-px"
+            className="ops-transition rounded-full border border-rule-strong bg-panel px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-inset active:translate-y-px"
           >
             Close clause
           </button>

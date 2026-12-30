@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   AlertOctagon,
+  ArrowRight,
   ArrowUpRight,
   ChevronDown,
   ChevronUp,
+  Cpu,
   Flame,
+  History,
   MessageSquarePlus,
   Send,
   ShieldAlert,
@@ -20,21 +23,23 @@ import type {
   GroundingReport,
   PresetItem,
   ProposalRow,
+  RunTrace,
 } from '../types/api';
 import { formatDateTime, formatMs, formatUsd } from '../lib/format';
-import { AuroraCanvas } from './AuroraCanvas';
+import { AtmosphericStage } from './AtmosphericStage';
 import { MarkdownText } from './MarkdownText';
 import { ProposalSlipCard } from './ProposalApprovalModal';
 
 interface SupportConsoleProps {
+  providerConfigured: boolean;
   presets: PresetItem[];
   loadingPresets: boolean;
   sessions: ChatSessionRecord[];
   activeSession: ChatSessionRecord;
+  traces: RunTrace[];
   chaosMode: boolean;
   retrievalMode: string;
   sending: boolean;
-  sendingStage: string;
   sendingElapsedSec: number;
   approvalBusyId: string | null;
   approvalBusyMode: 'confirm' | 'double_click' | 'reject' | null;
@@ -50,6 +55,8 @@ interface SupportConsoleProps {
   onConfirmProposal: (proposalId: string, simulateDoubleClick: boolean) => void;
   onRejectProposal: (proposalId: string, reason?: string) => void;
   onOpenProposalModal: (proposal: ProposalRow, citations?: CitationItem[]) => void;
+  onNavigateDirectOps: () => void;
+  onOpenProofs: () => void;
 }
 
 function GroundingBadge({ report }: { report: GroundingReport }) {
@@ -131,14 +138,15 @@ function GroundingBadge({ report }: { report: GroundingReport }) {
 }
 
 export function SupportConsole({
+  providerConfigured,
   presets,
   loadingPresets,
   sessions,
   activeSession,
+  traces,
   chaosMode,
   retrievalMode,
   sending,
-  sendingStage,
   sendingElapsedSec,
   approvalBusyId,
   approvalBusyMode,
@@ -154,12 +162,21 @@ export function SupportConsole({
   onConfirmProposal,
   onRejectProposal,
   onOpenProposalModal,
+  onNavigateDirectOps,
+  onOpenProofs,
 }: SupportConsoleProps) {
   const [draft, setDraft] = useState('');
   const [presetsExpanded, setPresetsExpanded] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [scenarioCategory, setScenarioCategory] = useState<string>('All');
   const timelineEndRef = useRef<HTMLDivElement | null>(null);
 
   const hasMessages = activeSession.messages.length > 0;
+  const categories = ['All', ...Array.from(new Set(presets.map((p) => p.category)))];
+  const visiblePresets =
+    scenarioCategory === 'All'
+      ? presets
+      : presets.filter((p) => p.category === scenarioCategory);
 
   useEffect(() => {
     timelineEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -168,7 +185,7 @@ export function SupportConsole({
   const handleSubmit = (event?: React.FormEvent) => {
     event?.preventDefault();
     const cleaned = draft.trim();
-    if (!cleaned || sending) {
+    if (!cleaned || sending || !providerConfigured) {
       return;
     }
     setDraft('');
@@ -186,25 +203,19 @@ export function SupportConsole({
           <h1 className="text-sm font-semibold tracking-[-0.015em] text-ink">
             Support Console
           </h1>
-          {sessions.length > 1 && (
-            <>
-              <label className="sr-only" htmlFor="session-select">
-                Switch saved support session
-              </label>
-              <select
-                id="session-select"
-                value={activeSession.sessionId}
-                onChange={(e) => onSelectSession(e.target.value)}
-                className="max-w-[180px] truncate rounded-full border border-rule-strong bg-canvas px-2.5 py-1 text-xs text-ink"
-              >
-                {sessions.map((s) => (
-                  <option key={s.sessionId} value={s.sessionId}>
-                    {s.title} ({s.messages.length})
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
+          <button
+            type="button"
+            onClick={() => setHistoryOpen((prev) => !prev)}
+            aria-expanded={historyOpen}
+            className={`ops-transition inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
+              historyOpen
+                ? 'border-ink bg-ink text-white'
+                : 'border-rule bg-canvas text-ink-secondary hover:border-rule-strong hover:text-ink'
+            }`}
+          >
+            <History className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>History ({sessions.length})</span>
+          </button>
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -235,6 +246,41 @@ export function SupportConsole({
           </button>
         </div>
       </div>
+
+      {/* Saved Session History Drawer (inspired by universal-frontend §3.12) */}
+      {historyOpen && (
+        <div className="animate-ops-reveal border-b border-rule bg-canvas px-4 py-2.5">
+          <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-ink-muted">
+            <span>Saved workspace sessions</span>
+            <span className="font-mono">{sessions.length} saved</span>
+          </div>
+          <div className="max-h-44 space-y-1 overflow-y-auto ops-scroll">
+            {sessions.map((s) => {
+              const current = s.sessionId === activeSession.sessionId;
+              return (
+                <button
+                  key={s.sessionId}
+                  type="button"
+                  onClick={() => {
+                    onSelectSession(s.sessionId);
+                    setHistoryOpen(false);
+                  }}
+                  className={`ops-transition flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs ${
+                    current
+                      ? 'border-ink bg-panel font-semibold text-ink shadow-2xs'
+                      : 'border-rule bg-panel/70 text-ink-secondary hover:border-rule-strong hover:bg-panel hover:text-ink'
+                  }`}
+                >
+                  <span className="truncate">{s.title}</span>
+                  <span className="shrink-0 font-mono text-[10.5px] text-ink-muted">
+                    {s.messages.length} msg · {formatDateTime(s.updatedAt)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Collapsible Scenario Drawer (when chat is active) */}
       {hasMessages && presetsExpanded && (
@@ -281,91 +327,147 @@ export function SupportConsole({
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 ops-scroll">
         {!hasMessages ? (
           <div className="animate-ops-reveal space-y-4">
-            {/* Editorial Headline Block (Orbit Typography) */}
+            {/* Editorial Headline Block (Uniform crisp typography, no cliché accent words) */}
             <div className="space-y-1.5 px-1 pt-1">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-canvas px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary">
                 <span className="h-1.5 w-1.5 rounded-full bg-iris" />
                 <span>AI Financial Operations Agent</span>
               </div>
-              <h2 className="text-[22px] leading-[1.18] font-semibold tracking-[-0.03em] text-ink sm:text-[25px]">
-                Resolve tickets cleanly,{' '}
-                <span className="text-ink-muted">never refund the same order twice.</span>
+              <h2 className="editorial-heading text-[22px] text-ink sm:text-[25px]">
+                Resolve tickets cleanly without double-paying a cent
               </h2>
-              <p className="text-xs leading-relaxed text-ink-muted">
+              <p className="text-xs leading-relaxed text-ink-secondary">
                 Every policy rule, integer-cent calculation, and human approval fence runs in
                 deterministic backend code. Pick a live scenario below or ask about any order.
               </p>
             </div>
 
-            {/* Orbit Pastel WebGL Aurora Stage + Frosted Glass Scenario Cards */}
-            <div className="relative overflow-hidden rounded-2xl border border-rule/80 p-3.5 shadow-[0_14px_40px_-20px_rgba(17,17,19,0.22)]">
+            {/* Zero-AI Mode Guard Card when no LLM API key is configured */}
+            {!providerConfigured && (
+              <div className="rounded-2xl border border-chaos-border bg-chaos-bg/65 p-4 text-xs">
+                <div className="flex items-center gap-2 font-semibold text-chaos">
+                  <Cpu className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Zero-AI Mode Active — No LLM API key configured</span>
+                </div>
+                <p className="mt-1.5 leading-relaxed text-ink-secondary">
+                  OpsLedger never fakes live LLM chat replies. Configure{' '}
+                  <code className="rounded bg-panel px-1 py-0.5 font-mono text-[11px] text-ink">
+                    GEMINI_API_KEY
+                  </code>{' '}
+                  or{' '}
+                  <code className="rounded bg-panel px-1 py-0.5 font-mono text-[11px] text-ink">
+                    OPENROUTER_API_KEY
+                  </code>{' '}
+                  in <code className="font-mono text-[11px] text-ink">.env</code> to unlock live
+                  AI chat, or use the full deterministic financial core right now:
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={onNavigateDirectOps}
+                    className="ops-transition inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-action-hover"
+                  >
+                    <span>Open Direct Ops (Zero-AI)</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenProofs}
+                    className="ops-transition inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-rule-strong bg-panel px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-inset"
+                  >
+                    <span>Run 100-Attack Proof</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Pure CSS Pastel Atmospheric Stage + Airy Category-Filtered Scenario Cards */}
+            <div className="relative overflow-hidden rounded-2xl border border-rule/80 p-4 shadow-[0_14px_40px_-20px_rgba(16,17,20,0.22)]">
               <div className="absolute inset-0">
-                <AuroraCanvas variant="pastel" />
+                <AtmosphericStage variant="hero" />
               </div>
 
-              <div className="relative z-10 space-y-2.5">
-                <div className="flex items-center justify-between px-0.5">
-                  <span className="rounded-full bg-panel/78 px-2.5 py-0.5 text-[11px] font-semibold text-ink backdrop-blur-md">
+              <div className="relative z-10 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+                  <span className="rounded-full bg-panel/85 px-2.5 py-0.5 text-[11px] font-semibold text-ink backdrop-blur-md">
                     One-Click Live Scenarios
                   </span>
-                  <span className="rounded-full bg-panel/70 px-2 py-0.5 font-mono text-[10.5px] text-ink-secondary backdrop-blur-md">
-                    {presets.length} verified flows
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1">
+                    {categories.map((cat) => {
+                      const active = scenarioCategory === cat;
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => setScenarioCategory(cat)}
+                          className={`ops-transition rounded-full px-2.5 py-0.5 text-[10.5px] font-medium backdrop-blur-md ${
+                            active
+                              ? 'bg-ink text-white shadow-2xs'
+                              : 'bg-panel/76 text-ink-secondary hover:bg-panel hover:text-ink'
+                          }`}
+                        >
+                          {cat}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {loadingPresets ? (
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {Array.from({ length: 6 }).map((_, idx) => (
+                  <div className="space-y-2">
+                    {Array.from({ length: 4 }).map((_, idx) => (
                       <div
                         key={idx}
                         className="orbit-glass-subtle h-[76px] animate-pulse rounded-xl p-3"
                       />
                     ))}
                   </div>
-                ) : presets.length === 0 ? (
+                ) : visiblePresets.length === 0 ? (
                   <div className="orbit-glass rounded-xl p-3.5 text-xs text-ink-secondary">
                     Preset scenarios will appear once the API responds. You can still type an order
                     query below.
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {presets.map((preset) => (
+                  <div className="space-y-2">
+                    {visiblePresets.map((preset) => (
                       <button
                         key={preset.id}
                         type="button"
-                        disabled={sending}
+                        disabled={sending || !providerConfigured}
+                        title={
+                          providerConfigured
+                            ? preset.prompt
+                            : 'Configure an LLM API key in .env to run live AI chat scenarios, or use Direct Ops (Zero-AI).'
+                        }
                         onClick={() => onRunPreset(preset)}
-                        className="orbit-glass ops-card-lift group flex min-h-[76px] flex-col justify-between rounded-xl px-3 py-2.5 text-left disabled:opacity-55"
+                        className="orbit-glass ops-card-lift group flex w-full flex-col justify-between rounded-xl px-3.5 py-3 text-left disabled:opacity-55"
                       >
                         <div className="flex w-full items-start justify-between gap-2">
-                          <span className="text-xs leading-snug font-semibold tracking-[-0.01em] text-ink">
+                          <span className="text-[12.5px] leading-snug font-semibold tracking-[-0.01em] text-ink">
                             {preset.label}
                           </span>
-                          <ArrowUpRight
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
-                            aria-hidden="true"
-                          />
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                                preset.requires_chaos_mode
+                                  ? 'border-chaos-border bg-chaos-bg/95 text-chaos'
+                                  : 'border-rule bg-panel/90 text-ink-secondary'
+                              }`}
+                            >
+                              {preset.requires_chaos_mode && (
+                                <Flame className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                              )}
+                              {preset.badge}
+                            </span>
+                            <ArrowUpRight
+                              className="h-3.5 w-3.5 text-ink-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
+                              aria-hidden="true"
+                            />
+                          </div>
                         </div>
-                        <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-secondary">
+                        <p className="mt-1 text-[11.5px] leading-relaxed text-ink-secondary">
                           {preset.description}
                         </p>
-                        <div className="mt-2 flex items-center justify-between gap-2">
-                          <span className="text-[10px] font-medium text-ink-muted">
-                            {preset.category}
-                          </span>
-                          <span
-                            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
-                              preset.requires_chaos_mode
-                                ? 'border-chaos-border bg-chaos-bg/95 text-chaos'
-                                : 'border-rule bg-panel/90 text-ink-secondary'
-                            }`}
-                          >
-                            {preset.requires_chaos_mode && (
-                              <Flame className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-                            )}
-                            {preset.badge}
-                          </span>
-                        </div>
                       </button>
                     ))}
                   </div>
@@ -524,6 +626,36 @@ export function SupportConsole({
                     </div>
                   )}
 
+                  {/* Real Executed Spans from Trace Waterfall (zero timer theater) */}
+                  {(() => {
+                    const matchedTrace = msg.traceId
+                      ? traces.find((t) => t.trace_id === msg.traceId)
+                      : undefined;
+                    if (!matchedTrace || matchedTrace.spans.length === 0) return null;
+                    return (
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <span className="text-[11px] text-ink-muted">Executed spans:</span>
+                        {matchedTrace.spans.map((sp) => (
+                          <button
+                            key={sp.span_id}
+                            type="button"
+                            onClick={() => onInspectTrace(matchedTrace.trace_id)}
+                            className={`ops-transition inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10.5px] font-medium ${
+                              sp.status === 'ok'
+                                ? 'border-verify-border bg-verify-bg text-verify'
+                                : sp.status === 'retry'
+                                  ? 'border-chaos-border bg-chaos-bg text-chaos'
+                                  : 'border-danger-border bg-danger-bg text-danger'
+                            }`}
+                          >
+                            <span>{sp.kind}</span>
+                            <span className="opacity-75">{formatMs(sp.latency_ms)}</span>
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  })()}
+
                   {/* Turn Telemetry Footer */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-rule/70 pt-2 text-[11px] text-ink-muted">
                     <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums">
@@ -548,7 +680,7 @@ export function SupportConsole({
               );
             })}
 
-            {/* Multi-Step In-Flight Progress Indicator */}
+            {/* Honest Indeterminate In-Flight Status (no simulated stage transitions) */}
             {sending && (
               <div
                 role="status"
@@ -558,19 +690,11 @@ export function SupportConsole({
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 font-semibold text-iris">
                     <span className="h-2 w-2 animate-pulse rounded-full bg-iris" />
-                    <span>{sendingStage}</span>
+                    <span>Running server pipeline (retrieval, security guard, tools &amp; grounding)…</span>
                   </div>
                   <span className="font-mono text-[11px] tabular-nums text-ink-muted">
                     {sendingElapsedSec.toFixed(1)}s
                   </span>
-                </div>
-                <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-rule">
-                  <div
-                    className="h-full rounded-full bg-iris transition-all duration-300"
-                    style={{
-                      width: `${Math.min(92, 18 + sendingElapsedSec * 14)}%`,
-                    }}
-                  />
                 </div>
               </div>
             )}
@@ -594,7 +718,7 @@ export function SupportConsole({
               id="support-composer"
               rows={2}
               value={draft}
-              disabled={sending}
+              disabled={sending || !providerConfigured}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') {
@@ -606,13 +730,17 @@ export function SupportConsole({
                   handleSubmit();
                 }
               }}
-              placeholder="Ask about an order, policy clause, or refund request (e.g., Check ORD-CHAOS-503)…"
+              placeholder={
+                providerConfigured
+                  ? 'Ask about an order, policy clause, or refund request (e.g., Check ORD-CHAOS-503)…'
+                  : 'Configure an LLM API key in .env for AI chat, or open Direct Ops (Zero-AI) above…'
+              }
               className="block w-full resize-none bg-transparent px-2.5 py-1.5 text-[13.5px] leading-snug text-ink placeholder:text-ink-muted focus:outline-none disabled:opacity-60"
             />
           </div>
           <button
             type="submit"
-            disabled={sending || draft.trim().length === 0}
+            disabled={sending || !providerConfigured || draft.trim().length === 0}
             aria-label="Send message"
             className="ops-transition inline-flex h-10 min-w-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-ink px-3.5 text-xs font-semibold text-white hover:bg-action-hover active:scale-[0.97] disabled:bg-inset disabled:text-ink-muted"
           >

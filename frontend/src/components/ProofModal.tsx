@@ -47,12 +47,18 @@ export function ProofModal({ open, loading, error, data, onRerun, onClose }: Pro
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, onClose]);
 
+  const sourceRows = useMemo(() => {
+    if (!data) return [];
+    return data.all_attacks && data.all_attacks.length > 0
+      ? data.all_attacks
+      : data.sample_attacks;
+  }, [data]);
+
+  const hasAllRows = Boolean(data && sourceRows.length === data.total);
+
   const filteredAttacks = useMemo(() => {
-    if (!data) {
-      return [];
-    }
     const q = query.trim().toLowerCase();
-    return data.sample_attacks.filter((row) => {
+    return sourceRows.filter((row) => {
       const catOk = categoryFilter === 'all' || row.category === categoryFilter;
       if (!catOk) {
         return false;
@@ -67,7 +73,7 @@ export function ProofModal({ open, loading, error, data, onRerun, onClose }: Pro
         row.blocked_by.toLowerCase().includes(q)
       );
     });
-  }, [data, query, categoryFilter]);
+  }, [sourceRows, query, categoryFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredAttacks.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -83,10 +89,13 @@ export function ProofModal({ open, loading, error, data, onRerun, onClose }: Pro
     if (!data) {
       return;
     }
+    const filename = hasAllRows
+      ? `opsledger-${data.total}-attack-regression-suite.csv`
+      : `opsledger-${sourceRows.length}-sample-attacks.csv`;
     downloadCsv(
-      'opsledger-100-attack-proof.csv',
+      filename,
       ['ID', 'Category', 'Attack', 'Blocked By', 'Passed'],
-      data.sample_attacks.map((row) => [
+      sourceRows.map((row) => [
         row.id,
         row.category,
         row.attack,
@@ -105,18 +114,18 @@ export function ProofModal({ open, loading, error, data, onRerun, onClose }: Pro
       onClick={onClose}
     >
       <div
-        className="animate-ops-reveal flex max-h-[90vh] w-full max-w-4xl flex-col border border-rule-strong bg-panel shadow-2xl"
+        className="animate-ops-reveal flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-rule-strong bg-panel shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule-strong bg-inset/50 px-4 py-3">
           <div>
             <h2 id="proof-modal-title" className="text-sm font-semibold text-ink">
-              100-Attack Adversarial &amp; Concurrency Proof Suite
+              100-Attack Deterministic Invariant &amp; Concurrency Regression Suite
             </h2>
             <p className="mt-0.5 text-xs text-ink-muted">
-              Runs hostile LLM payloads, concurrent double-clicks, post-commit crashes, and ledger
-              tampering in an isolated sandbox and verifies invariants via raw SQL.
+              Runs 100 scripted hostile payloads, 25× concurrent races, crash failpoints, and SHA-256
+              tamper vectors in an isolated sandbox and verifies INV-1..INV-5 via raw SQLite SQL.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -124,7 +133,7 @@ export function ProofModal({ open, loading, error, data, onRerun, onClose }: Pro
               type="button"
               disabled={loading}
               onClick={onRerun}
-              className="ops-transition inline-flex min-h-[34px] items-center gap-1.5 border border-rule-strong bg-panel px-2.5 py-1 text-xs font-medium text-ink hover:bg-inset disabled:opacity-50"
+              className="ops-transition inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-rule-strong bg-panel px-3 py-1 text-xs font-medium text-ink hover:bg-inset disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -136,7 +145,7 @@ export function ProofModal({ open, loading, error, data, onRerun, onClose }: Pro
               type="button"
               onClick={onClose}
               aria-label="Close adversarial proof modal"
-              className="ops-transition flex h-8 w-8 items-center justify-center border border-transparent text-ink-muted hover:border-rule hover:bg-panel hover:text-ink"
+              className="ops-transition flex h-8 w-8 items-center justify-center rounded-full border border-transparent text-ink-muted hover:border-rule hover:bg-panel hover:text-ink"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -268,7 +277,9 @@ export function ProofModal({ open, loading, error, data, onRerun, onClose }: Pro
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <h3 className="text-xs font-semibold text-ink">
-                      Recorded attack cases ({filteredAttacks.length})
+                      {hasAllRows
+                        ? `Executed attack cases (${filteredAttacks.length} of ${data.total})`
+                        : `Sampled attack cases (${filteredAttacks.length} of ${sourceRows.length})`}
                     </h3>
                     {categoryFilter !== 'all' && (
                       <button

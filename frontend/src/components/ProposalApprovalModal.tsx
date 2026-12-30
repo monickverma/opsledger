@@ -309,7 +309,7 @@ export function ProposalSlipCard({
               <button
                 type="button"
                 onClick={() => onConfirm(proposal.proposal_id, false)}
-                className="ops-transition inline-flex min-h-[38px] items-center gap-1.5 border border-verify bg-verify px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-verify/90 active:translate-y-px"
+                className="ops-transition inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-verify bg-verify px-4 py-1.5 text-xs font-semibold text-white hover:bg-verify/90 active:scale-[0.98]"
               >
                 <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Confirm &amp; Execute Refund</span>
@@ -318,7 +318,7 @@ export function ProposalSlipCard({
               <button
                 type="button"
                 onClick={() => onConfirm(proposal.proposal_id, true)}
-                className="ops-transition inline-flex min-h-[38px] items-center gap-1.5 border border-action bg-panel px-3 py-1.5 text-xs font-semibold text-action hover:bg-action-bg active:translate-y-px"
+                className="ops-transition inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-rule-strong bg-panel px-4 py-1.5 text-xs font-semibold text-ink hover:bg-inset active:scale-[0.98]"
               >
                 <GitCompareArrows className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Test Double-Click Race (2× Concurrent)</span>
@@ -327,7 +327,7 @@ export function ProposalSlipCard({
               <button
                 type="button"
                 onClick={() => setShowRejectInput((prev) => !prev)}
-                className="ops-transition inline-flex min-h-[38px] items-center gap-1.5 border border-danger-border bg-panel px-3 py-1.5 text-xs font-medium text-danger hover:bg-danger-bg active:translate-y-px"
+                className="ops-transition inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-danger-border bg-panel px-3.5 py-1.5 text-xs font-medium text-danger hover:bg-danger-bg active:scale-[0.98]"
               >
                 <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Reject</span>
@@ -628,7 +628,7 @@ export function ProposalApprovalModal({
           <button
             type="button"
             onClick={onClose}
-            className="ops-transition border border-rule-strong bg-panel px-3 py-1.5 font-medium text-ink hover:bg-inset"
+            className="ops-transition rounded-full border border-rule-strong bg-panel px-3.5 py-1.5 font-medium text-ink hover:bg-inset"
           >
             {result || rejectedReason ? 'Done' : 'Minimize to chat'}
           </button>

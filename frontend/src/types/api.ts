@@ -54,7 +54,7 @@ export interface ShipmentRow {
 export interface RefundRow {
   refund_id: string;
   order_id: string;
-  proposal_id: string;
+  proposal_id: string | null;
   idempotency_key: string;
   amount_cents: number;
   status: string;
@@ -276,6 +276,7 @@ export interface ProofRunResponse {
   duration_ms: number;
   categories: ProofCategorySummary[];
   sample_attacks: ProofSampleAttack[];
+  all_attacks?: ProofSampleAttack[];
 }
 
 export interface ChatTurnMessage {
@@ -342,6 +343,7 @@ export interface EvaluateDecisionResponse {
   order_id: string;
   claim_reason: string;
   request_type: string;
+  eval_latency_ms?: number;
   verdict: PolicyVerdict;
 }
 

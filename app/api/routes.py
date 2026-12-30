@@ -25,6 +25,7 @@ import json
 import os
 import secrets
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from typing import Any, Literal
@@ -420,7 +421,8 @@ def evaluate_decision(
     req: EvaluateDecisionRequest,
     workspace_id: str = Depends(get_workspace_id),
 ) -> dict[str, Any]:
-    """First-Class Zero-AI policy evaluation returning exact integer-cent math & DecisionProof (<5ms, 0 LLM)."""
+    """First-Class Zero-AI policy evaluation returning exact integer-cent math, DecisionProof, and full-handler latency."""
+    t0 = time.perf_counter()
     oid = req.order_id.strip().upper()
     with workspace_tx(workspace_id) as conn:
         loaded = load_order_facts(conn, oid)
@@ -437,11 +439,13 @@ def evaluate_decision(
             verdict_dict=verdict_dict,
             actor="direct_ops_api",
         )
+    eval_latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     return {
         "decision_id": decision_id,
         "order_id": oid,
         "claim_reason": req.claim_reason,
         "request_type": req.request_type,
+        "eval_latency_ms": eval_latency_ms,
         "verdict": verdict_dict,
     }
 
@@ -819,6 +823,7 @@ async def run_proofs() -> dict[str, Any]:
         "duration_ms": float(result["duration_ms"]),
         "categories": list(result["categories"]),
         "sample_attacks": list(result["sample_attacks"]),
+        "all_attacks": list(result["all_attacks"]),
     }
 
 
