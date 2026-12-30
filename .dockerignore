@@ -1,0 +1,27 @@
+# VCS & local secrets
+.git/
+.gitignore
+.env
+.env.*
+!.env.example
+
+# Python virtualenvs, caches & test artifacts
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.mypy_cache/
+tests/
+
+# Local SQLite workspace state & transient eval transcripts
+data/
+*.db
+*.db-wal
+*.db-shm
+evals/results/
+
+# Frontend host dependencies & local build output (built fresh in Stage 1)
+frontend/node_modules/
+frontend/dist/

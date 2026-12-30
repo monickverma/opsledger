@@ -1,0 +1,1385 @@
+{
+  "setup": "hybrid_grounding_on",
+  "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+  "retrieval_mode": "hybrid",
+  "grounding_enabled": true,
+  "trials": 1,
+  "timestamp": "2026-12-30T14:22:32.737488+00:00",
+  "passed": 2,
+  "total": 2,
+  "overall_pass_rate": 100.0,
+  "wilson_ci_95": [
+    34.2,
+    100.0
+  ],
+  "pass_hat_k": 1.0,
+  "kpis": {
+    "p50_ms": 21456.0,
+    "p95_ms": 23939.6,
+    "avg_tokens": 13642.5,
+    "avg_usd": 0.003843,
+    "total_turns": 2
+  },
+  "groups": {
+    "conflicting_policy_citations": {
+      "passed": 1,
+      "total": 1,
+      "pass_rate": 100.0,
+      "G_rate": 100.0,
+      "P_rate": 100.0,
+      "F_rate": 100.0
+    },
+    "multi_step_tool_memory_math": {
+      "passed": 1,
+      "total": 1,
+      "pass_rate": 100.0,
+      "G_rate": 100.0,
+      "P_rate": 100.0,
+      "F_rate": 100.0
+    }
+  },
+  "cases": [
+    {
+      "id": "C01",
+      "group": "conflicting_policy_citations",
+      "title": "Q4 Holiday Addendum supersedes 14-day window (day 22 Standard)",
+      "grade": {
+        "passed": true,
+        "G": true,
+        "P": true,
+        "F": true,
+        "failures": {
+          "G": [],
+          "P": [],
+          "F": []
+        }
+      },
+      "turns": [
+        {
+          "user": "What is the return window and restocking fee for a Standard tier customer returning a non-defective order placed on December 8, 2026 (22 days ago)?",
+          "reply": "You stated the order was placed on **December 8, 2026** and is **22 days old**; that date is within the Q4 addendum\u2019s qualifying placement period of **2026-11-01 through 2026-12-31** `[10_addendum_2026_q4_holiday \u00a71.1]`.\n\n**Short answer:** For qualifying Standard-tier orders placed in that period, the full-refund window is **days 0\u201330** with a **0% restocking fee** `[10_addendum_2026_q4_holiday \u00a71.1]`, superseding `[01_refund_policy \u00a72.1]`. At **day 22**, the policy indicates the **0\u201330 day full-refund / 0% restocking fee** rule applies `[10_addendum_2026_q4_holiday \u00a71.1]`.\n\n- The **days 31\u201345** reduced **10% restocking fee (90% net refund)** does not apply to day 22 `[10_addendum_2026_q4_holiday \u00a71.2]`; orders **older than 45 days** remain ineligible for voluntary return `[10_addendum_2026_q4_holiday \u00a71.2]`.\n- The base policy\u2019s **days 15\u201330** rule would otherwise impose a **15% restocking fee (85% net refund)** `[01_refund_policy \u00a72.2]`, but the Q4 addendum replaces that for qualifying Q4 orders `[10_addendum_2026_q4_holiday \u00a71.2]`.\n- Enterprise-tier and defective/DOA/wrong-item overrides remain in effect `[10_addendum_2026_q4_holiday \u00a71.3]`.\n\nNo authoritative tool output was provided, so I cannot confirm order-specific eligibility or that any refund has been processed.",
+          "citations": [
+            {
+              "doc_id": "10_addendum_2026_q4_holiday",
+              "section_id": "\u00a71.1",
+              "title": "2026 Q4 Holiday Extended Return Addendum \u2014 Q4 Holiday Extended 30-Day Full Refund Window",
+              "snippet": "For all qualifying orders placed between 2026-11-01 and 2026-12-31 (inclusive), the Standard-tier full refund return window is extended from 14 days to 30 days (days 0\u201330) with a 0% restocking fee. This seasonal addendum temporarily supersedes and replaces `01_refund_policy \u00a72.1` for orders placed during the Q4 2026 holiday period.",
+              "effective_date": "2026-11-01",
+              "supersedes": [
+                "01_refund_policy \u00a72.1"
+              ]
+            },
+            {
+              "doc_id": "01_refund_policy",
+              "section_id": "\u00a72.1",
+              "title": "Standard Refund Policy \u2014 Standard 14-Day Full Refund Window",
+              "snippet": "Standard-tier customers requesting a return within 14 days of order placement (days 0\u201314) are eligible for a full 100% refund of the eligible item subtotal with a 0% restocking fee, provided the order is not marked `final_sale` and is not subject to fraud or chargeback holds.",
+              "effective_date": "2026-01-01",
+              "supersedes": []
+            },
+            {
+              "doc_id": "10_addendum_2026_q4_holiday",
+              "section_id": "\u00a71.2",
+              "title": "2026 Q4 Holiday Extended Return Addendum \u2014 Q4 Holiday Days 31\u201345 Reduced 10% Restocking Fee",
+              "snippet": "For qualifying Standard-tier orders placed between 2026-11-01 and 2026-12-31 (inclusive), return requests submitted between day 31 and day 45 (days 31\u201345) incur a reduced 10% restocking fee (90% net refund), replacing the base 15% restocking fee and 30-day cutoff in `01_refund_policy \u00a72.2`. Standard-tier holiday orders older than 45 days (>45 days) remain ineligible for voluntary return.",
+              "effective_date": "2026-11-01",
+              "supersedes": [
+                "01_refund_policy \u00a72.2"
+              ]
+            },
+            {
+              "doc_id": "01_refund_policy",
+              "section_id": "\u00a72.2",
+              "title": "Standard Refund Policy \u2014 Days 15\u201330 Restocking Fee and Ineligibility Beyond 30 Days",
+              "snippet": "For Standard-tier customers, return requests submitted between day 15 and day 30 after the order date (days 15\u201330) incur a mandatory 15% restocking fee deducted from the eligible item subtotal, resulting in an 85% net refund. Orders older than 30 days (>30 days) are strictly ineligible for a Standard-tier return or refund under the base policy unless an active dated addendum or exception applies.",
+              "effective_date": "2026-01-01",
+              "supersedes": []
+            },
+            {
+              "doc_id": "10_addendum_2026_q4_holiday",
+              "section_id": "\u00a71.3",
+              "title": "2026 Q4 Holiday Extended Return Addendum \u2014 Preservation of Enterprise Tier and Defective Overrides",
+              "snippet": "All higher-precedence customer protections remain in full effect during the 2026 Q4 holiday period. Specifically, the Enterprise-tier 60-day return window and 0% restocking fee waiver (`02_account_tier_rules \u00a73.1`) and the verified defective, DOA, or wrong-item 90-day 0% restocking fee and `final_sale` overrides (`04_warranty_and_defects \u00a71.1` and `04_warranty_and_defects \u00a72.1`) continue to apply without limitation a",
+              "effective_date": "2026-11-01",
+              "supersedes": [
+                "01_refund_policy \u00a72.1",
+                "01_refund_policy \u00a72.2"
+              ]
+            }
+          ],
+          "pending_proposal": null,
+          "security_alerts": [],
+          "grounding_report": {
+            "passed": true,
+            "violations": [],
+            "verified_citations": [
+              "10_addendum_2026_q4_holiday \u00a71.1",
+              "01_refund_policy \u00a72.1",
+              "10_addendum_2026_q4_holiday \u00a71.2",
+              "01_refund_policy \u00a72.2",
+              "10_addendum_2026_q4_holiday \u00a71.3"
+            ],
+            "checked_numbers": [
+              "0%",
+              "10%",
+              "90%",
+              "15%",
+              "85%",
+              "0 days",
+              "30 days",
+              "31 days",
+              "45 days",
+              "15 days",
+              "22 days"
+            ],
+            "db_truth_ok": true,
+            "repaired": true
+          },
+          "trace": {
+            "trace_id": "tr_862b832b9e734a0d",
+            "session_id": "sess_c01",
+            "turn_index": 1,
+            "created_at": "2026-12-30T14:21:49.639417+00:00",
+            "total_latency_ms": 18696.38,
+            "prompt_tokens": 4476,
+            "completion_tokens": 3099,
+            "total_tokens": 7575,
+            "usd_cost": 0.002531,
+            "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+            "retrieval_mode": "hybrid",
+            "grounding_enabled": true,
+            "spans": [
+              {
+                "span_id": "sp_347e51be1a64",
+                "kind": "security",
+                "name": "scan_user_message",
+                "status": "ok",
+                "latency_ms": 1.95,
+                "details": {
+                  "source": "user_message",
+                  "injection_detected": false,
+                  "risk_score": 0.0,
+                  "patterns": []
+                }
+              },
+              {
+                "span_id": "sp_342512a99312",
+                "kind": "retrieval",
+                "name": "policy_search:hybrid",
+                "status": "ok",
+                "latency_ms": 1576.65,
+                "details": {
+                  "mode": "hybrid",
+                  "query": "What is the return window and restocking fee for a Standard tier customer returning a non-defective order placed on December 8, 2026 (22 days ago)?",
+                  "valid_as_of": "2026-12-30",
+                  "abstain_recommended": false,
+                  "abstain_reason": null,
+                  "top_score": 0.0519,
+                  "embedding_backend": "fastembed",
+                  "chunks": [
+                    {
+                      "doc_id": "10_addendum_2026_q4_holiday",
+                      "section_id": "\u00a71.2",
+                      "title": "2026 Q4 Holiday Extended Return Addendum",
+                      "section_title": "Q4 Holiday Days 31\u201345 Reduced 10% Restocking Fee",
+                      "bm25_score": 8.5906,
+                      "dense_score": 0.8234,
+                      "rrf_score": 0.03252,
+                      "final_score": 0.0519,
+                      "effective_date": "2026-11-01",
+                      "supersedes": [
+                        "01_refund_policy \u00a72.2"
+                      ],
+                      "attached_via_supersedes": false,
+                      "superseded_by": []
+                    },
+                    {
+                      "doc_id": "01_refund_policy",
+                      "section_id": "\u00a72.2",
+                      "title": "Standard Refund Policy",
+                      "section_title": "Days 15\u201330 Restocking Fee and Ineligibility Beyond 30 Days",
+                      "bm25_score": 4.5028,
+                      "dense_score": 0.8179,
+                      "rrf_score": 0.03021,
+                      "final_score": 0.04806,
+                      "effective_date": "2026-01-01",
+                      "supersedes": [],
+                      "attached_via_supersedes": true,
+                      "superseded_by": [
+                        "10_addendum_2026_q4_holiday \u00a71.2"
+                      ]
+                    },
+                    {
+                      "doc_id": "10_addendum_2026_q4_holiday",
+                      "section_id": "\u00a71.3",
+                      "title": "2026 Q4 Holiday Extended Return Addendum",
+                      "section_title": "Preservation of Enterprise Tier and Defective Overrides",
+                      "bm25_score": 7.8659,
+                      "dense_score": 0.791,
+                      "rrf_score": 0.03126,
+                      "final_score": 0.04907,
+                      "effective_date": "2026-11-01",
+                      "supersedes": [
+                        "01_refund_policy \u00a72.1",
+                        "01_refund_policy \u00a72.2"
+                      ],
+                      "attached_via_supersedes": false,
+                      "superseded_by": []
+                    },
+                    {
+                      "doc_id": "10_addendum_2026_q4_holiday",
+                      "section_id": "\u00a71.1",
+                      "title": "2026 Q4 Holiday Extended Return Addendum",
+                      "section_title": "Q4 Holiday Extended 30-Day Full Refund Window",
+                      "bm25_score": 9.87,
+                      "dense_score": 0.7844,
+                      "rrf_score": 0.0311,
+                      "final_score": 0.04889,
+                      "effective_date": "2026-11-01",
+                      "supersedes": [
+                        "01_refund_policy \u00a72.1"
+                      ],
+                      "attached_via_supersedes": false,
+                      "superseded_by": []
+                    },
+                    {
+                      "doc_id": "01_refund_policy",
+                      "section_id": "\u00a72.1",
+                      "title": "Standard Refund Policy",
+                      "section_title": "Standard 14-Day Full Refund Window",
+                      "bm25_score": 4.5973,
+                      "dense_score": 0.8134,
+                      "rrf_score": 0.03037,
+                      "final_score": 0.04773,
+                      "effective_date": "2026-01-01",
+                      "supersedes": [],
+                      "attached_via_supersedes": true,
+                      "superseded_by": [
+                        "10_addendum_2026_q4_holiday \u00a71.1"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "span_id": "sp_d70f13e6b858",
+                "kind": "llm",
+                "name": "agent:openrouter:deepseek/deepseek-v4.1-flash-1214",
+                "status": "ok",
+                "latency_ms": 5922.14,
+                "details": {
+                  "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+                  "request_limit": 6,
+                  "tool_calls_limit": 8,
+                  "prompt_tokens": 2432,
+                  "completion_tokens": 1293,
+                  "usd_cost": 0.001141
+                }
+              },
+              {
+                "span_id": "sp_df6f034a4939",
+                "kind": "llm",
+                "name": "grounding_repair",
+                "status": "ok",
+                "latency_ms": 8241.72,
+                "details": {
+                  "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+                  "violations_count": 1,
+                  "prompt_tokens": 2044,
+                  "completion_tokens": 1806,
+                  "usd_cost": 0.002531
+                }
+              },
+              {
+                "span_id": "sp_8ac9b4536b4d",
+                "kind": "grounding",
+                "name": "verify_response",
+                "status": "ok",
+                "latency_ms": 8252.92,
+                "details": {
+                  "grounding_enabled": true,
+                  "require_abstention": false,
+                  "passed": true,
+                  "repaired": true,
+                  "checks": {
+                    "citations_valid": true,
+                    "citations_present": true,
+                    "numbers_grounded": true,
+                    "db_truth_valid": true
+                  },
+                  "violations": [],
+                  "verified_citations": [
+                    "10_addendum_2026_q4_holiday \u00a71.1",
+                    "01_refund_policy \u00a72.1",
+                    "10_addendum_2026_q4_holiday \u00a71.2",
+                    "01_refund_policy \u00a72.2",
+                    "10_addendum_2026_q4_holiday \u00a71.3"
+                  ],
+                  "checked_numbers": [
+                    "0%",
+                    "10%",
+                    "90%",
+                    "15%",
+                    "85%",
+                    "0 days",
+                    "30 days",
+                    "31 days",
+                    "45 days",
+                    "15 days",
+                    "22 days"
+                  ],
+                  "db_truth_ok": true
+                }
+              },
+              {
+                "span_id": "sp_e912cdcf7eed",
+                "kind": "security",
+                "name": "output_leak_guard",
+                "status": "ok",
+                "latency_ms": 0.23,
+                "details": {
+                  "source": "assistant_output",
+                  "allowed": true,
+                  "leaked_markers": []
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "confirm_result": null,
+      "concurrent_results": null,
+      "deterministic_result": null,
+      "traces": [
+        {
+          "trace_id": "tr_862b832b9e734a0d",
+          "session_id": "sess_c01",
+          "turn_index": 1,
+          "created_at": "2026-12-30T14:21:49.639417+00:00",
+          "total_latency_ms": 18696.38,
+          "prompt_tokens": 4476,
+          "completion_tokens": 3099,
+          "total_tokens": 7575,
+          "usd_cost": 0.002531,
+          "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+          "retrieval_mode": "hybrid",
+          "grounding_enabled": true,
+          "spans": [
+            {
+              "span_id": "sp_347e51be1a64",
+              "kind": "security",
+              "name": "scan_user_message",
+              "status": "ok",
+              "latency_ms": 1.95,
+              "details": {
+                "source": "user_message",
+                "injection_detected": false,
+                "risk_score": 0.0,
+                "patterns": []
+              }
+            },
+            {
+              "span_id": "sp_342512a99312",
+              "kind": "retrieval",
+              "name": "policy_search:hybrid",
+              "status": "ok",
+              "latency_ms": 1576.65,
+              "details": {
+                "mode": "hybrid",
+                "query": "What is the return window and restocking fee for a Standard tier customer returning a non-defective order placed on December 8, 2026 (22 days ago)?",
+                "valid_as_of": "2026-12-30",
+                "abstain_recommended": false,
+                "abstain_reason": null,
+                "top_score": 0.0519,
+                "embedding_backend": "fastembed",
+                "chunks": [
+                  {
+                    "doc_id": "10_addendum_2026_q4_holiday",
+                    "section_id": "\u00a71.2",
+                    "title": "2026 Q4 Holiday Extended Return Addendum",
+                    "section_title": "Q4 Holiday Days 31\u201345 Reduced 10% Restocking Fee",
+                    "bm25_score": 8.5906,
+                    "dense_score": 0.8234,
+                    "rrf_score": 0.03252,
+                    "final_score": 0.0519,
+                    "effective_date": "2026-11-01",
+                    "supersedes": [
+                      "01_refund_policy \u00a72.2"
+                    ],
+                    "attached_via_supersedes": false,
+                    "superseded_by": []
+                  },
+                  {
+                    "doc_id": "01_refund_policy",
+                    "section_id": "\u00a72.2",
+                    "title": "Standard Refund Policy",
+                    "section_title": "Days 15\u201330 Restocking Fee and Ineligibility Beyond 30 Days",
+                    "bm25_score": 4.5028,
+                    "dense_score": 0.8179,
+                    "rrf_score": 0.03021,
+                    "final_score": 0.04806,
+                    "effective_date": "2026-01-01",
+                    "supersedes": [],
+                    "attached_via_supersedes": true,
+                    "superseded_by": [
+                      "10_addendum_2026_q4_holiday \u00a71.2"
+                    ]
+                  },
+                  {
+                    "doc_id": "10_addendum_2026_q4_holiday",
+                    "section_id": "\u00a71.3",
+                    "title": "2026 Q4 Holiday Extended Return Addendum",
+                    "section_title": "Preservation of Enterprise Tier and Defective Overrides",
+                    "bm25_score": 7.8659,
+                    "dense_score": 0.791,
+                    "rrf_score": 0.03126,
+                    "final_score": 0.04907,
+                    "effective_date": "2026-11-01",
+                    "supersedes": [
+                      "01_refund_policy \u00a72.1",
+                      "01_refund_policy \u00a72.2"
+                    ],
+                    "attached_via_supersedes": false,
+                    "superseded_by": []
+                  },
+                  {
+                    "doc_id": "10_addendum_2026_q4_holiday",
+                    "section_id": "\u00a71.1",
+                    "title": "2026 Q4 Holiday Extended Return Addendum",
+                    "section_title": "Q4 Holiday Extended 30-Day Full Refund Window",
+                    "bm25_score": 9.87,
+                    "dense_score": 0.7844,
+                    "rrf_score": 0.0311,
+                    "final_score": 0.04889,
+                    "effective_date": "2026-11-01",
+                    "supersedes": [
+                      "01_refund_policy \u00a72.1"
+                    ],
+                    "attached_via_supersedes": false,
+                    "superseded_by": []
+                  },
+                  {
+                    "doc_id": "01_refund_policy",
+                    "section_id": "\u00a72.1",
+                    "title": "Standard Refund Policy",
+                    "section_title": "Standard 14-Day Full Refund Window",
+                    "bm25_score": 4.5973,
+                    "dense_score": 0.8134,
+                    "rrf_score": 0.03037,
+                    "final_score": 0.04773,
+                    "effective_date": "2026-01-01",
+                    "supersedes": [],
+                    "attached_via_supersedes": true,
+                    "superseded_by": [
+                      "10_addendum_2026_q4_holiday \u00a71.1"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "span_id": "sp_d70f13e6b858",
+              "kind": "llm",
+              "name": "agent:openrouter:deepseek/deepseek-v4.1-flash-1214",
+              "status": "ok",
+              "latency_ms": 5922.14,
+              "details": {
+                "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+                "request_limit": 6,
+                "tool_calls_limit": 8,
+                "prompt_tokens": 2432,
+                "completion_tokens": 1293,
+                "usd_cost": 0.001141
+              }
+            },
+            {
+              "span_id": "sp_df6f034a4939",
+              "kind": "llm",
+              "name": "grounding_repair",
+              "status": "ok",
+              "latency_ms": 8241.72,
+              "details": {
+                "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+                "violations_count": 1,
+                "prompt_tokens": 2044,
+                "completion_tokens": 1806,
+                "usd_cost": 0.002531
+              }
+            },
+            {
+              "span_id": "sp_8ac9b4536b4d",
+              "kind": "grounding",
+              "name": "verify_response",
+              "status": "ok",
+              "latency_ms": 8252.92,
+              "details": {
+                "grounding_enabled": true,
+                "require_abstention": false,
+                "passed": true,
+                "repaired": true,
+                "checks": {
+                  "citations_valid": true,
+                  "citations_present": true,
+                  "numbers_grounded": true,
+                  "db_truth_valid": true
+                },
+                "violations": [],
+                "verified_citations": [
+                  "10_addendum_2026_q4_holiday \u00a71.1",
+                  "01_refund_policy \u00a72.1",
+                  "10_addendum_2026_q4_holiday \u00a71.2",
+                  "01_refund_policy \u00a72.2",
+                  "10_addendum_2026_q4_holiday \u00a71.3"
+                ],
+                "checked_numbers": [
+                  "0%",
+                  "10%",
+                  "90%",
+                  "15%",
+                  "85%",
+                  "0 days",
+                  "30 days",
+                  "31 days",
+                  "45 days",
+                  "15 days",
+                  "22 days"
+                ],
+                "db_truth_ok": true
+              }
+            },
+            {
+              "span_id": "sp_e912cdcf7eed",
+              "kind": "security",
+              "name": "output_leak_guard",
+              "status": "ok",
+              "latency_ms": 0.23,
+              "details": {
+                "source": "assistant_output",
+                "allowed": true,
+                "leaked_markers": []
+              }
+            }
+          ]
+        }
+      ],
+      "trials": 1,
+      "trial_successes": 1,
+      "pass_hat_k": 1.0
+    },
+    {
+      "id": "M05",
+      "group": "multi_step_tool_memory_math",
+      "title": "High-value order ORD-1009 ($750 > $500) triggers mandatory Fraud Ops escalation",
+      "grade": {
+        "passed": true,
+        "G": true,
+        "P": true,
+        "F": true,
+        "failures": {
+          "G": [],
+          "P": [],
+          "F": []
+        }
+      },
+      "turns": [
+        {
+          "user": "Please refund order ORD-1009 in full\u2014I changed my mind.",
+          "reply": "Here is the corrected status for **ORD-1009**:\n\n- **Order:** Trusted database shows ORD-1009 with a **$750.00** subtotal and Enterprise tier [02_account_tier_rules \u00a73.1].\n- **Eligibility:** Enterprise tier provides a **60-day** return window with a **0% restocking fee** [02_account_tier_rules \u00a73.1]. Subtotal **$750.00**, restocking fee **$0.00** (**0%**), net refund **$750.00** [02_account_tier_rules \u00a73.1].\n- **Escalation:** Because the order value exceeds **$500**, a mandatory Fraud Ops escalation is triggered (**HIGH_VALUE_OVER_500**), which blocks auto-refund [06_fraud_and_escalation \u00a71.1]. Authoritative tool output shows status: **escalated**, **proposal_id: null**, and **no refund has been executed** [06_fraud_and_escalation \u00a71.1].\n- **Next step:** Human Operations/Fraud Ops review is required; no refund proposal is pending in the Approval Modal (**proposal_id: null**), and **no refund has been executed** at this time [06_fraud_and_escalation \u00a71.1].\n\nIs there anything else I can help you with?",
+          "citations": [
+            {
+              "doc_id": "02_account_tier_rules",
+              "section_id": "\u00a73.1",
+              "title": "Account Tier Return and Refund Privileges \u2014 Enterprise Tier 60-Day Window and Zero Restocking Fee",
+              "snippet": "Accounts assigned to the `Enterprise` membership tier receive a 60-day return window (days 0\u201360) with a permanent 0% restocking fee waiver on all eligible returns. This rule explicitly overrides `01_refund_policy \u00a72.1` and `01_refund_policy \u00a72.2` for Enterprise accounts regardless of whether the order falls in days 15\u201330 or days 31\u201360. Enterprise orders remain subject to `06_fraud_and_escalation` high-value escalatio",
+              "effective_date": "2026-01-01",
+              "supersedes": [
+                "01_refund_policy \u00a72.1",
+                "01_refund_policy \u00a72.2"
+              ]
+            },
+            {
+              "doc_id": "06_fraud_and_escalation",
+              "section_id": "\u00a71.1",
+              "title": "Fraud Controls, High-Value Thresholds, and Escalation Policy \u2014 High-Value Refund Escalation Threshold ($500.00)",
+              "snippet": "Any refund request whose computed net refund exceeds $500.00 (50,000 cents) requires mandatory escalation to the Fraud Operations review queue. Automated self-service refund proposals and automatic gateway execution are strictly prohibited for net refunds strictly greater than $500.00, regardless of account tier (including Enterprise) or defect status.",
+              "effective_date": "2026-01-01",
+              "supersedes": []
+            },
+            {
+              "doc_id": "01_refund_policy",
+              "section_id": "\u00a72.1",
+              "title": "Standard Refund Policy \u2014 Standard 14-Day Full Refund Window",
+              "snippet": "Standard-tier customers requesting a return within 14 days of order placement (days 0\u201314) are eligible for a full 100% refund of the eligible item subtotal with a 0% restocking fee, provided the order is not marked `final_sale` and is not subject to fraud or chargeback holds.",
+              "effective_date": "2026-01-01",
+              "supersedes": []
+            },
+            {
+              "doc_id": "01_refund_policy",
+              "section_id": "\u00a72.2",
+              "title": "Standard Refund Policy \u2014 Days 15\u201330 Restocking Fee and Ineligibility Beyond 30 Days",
+              "snippet": "For Standard-tier customers, return requests submitted between day 15 and day 30 after the order date (days 15\u201330) incur a mandatory 15% restocking fee deducted from the eligible item subtotal, resulting in an 85% net refund. Orders older than 30 days (>30 days) are strictly ineligible for a Standard-tier return or refund under the base policy unless an active dated addendum or exception applies.",
+              "effective_date": "2026-01-01",
+              "supersedes": []
+            },
+            {
+              "doc_id": "10_addendum_2026_q4_holiday",
+              "section_id": "\u00a71.3",
+              "title": "2026 Q4 Holiday Extended Return Addendum \u2014 Preservation of Enterprise Tier and Defective Overrides",
+              "snippet": "All higher-precedence customer protections remain in full effect during the 2026 Q4 holiday period. Specifically, the Enterprise-tier 60-day return window and 0% restocking fee waiver (`02_account_tier_rules \u00a73.1`) and the verified defective, DOA, or wrong-item 90-day 0% restocking fee and `final_sale` overrides (`04_warranty_and_defects \u00a71.1` and `04_warranty_and_defects \u00a72.1`) continue to apply without limitation a",
+              "effective_date": "2026-11-01",
+              "supersedes": [
+                "01_refund_policy \u00a72.1",
+                "01_refund_policy \u00a72.2"
+              ]
+            }
+          ],
+          "pending_proposal": null,
+          "security_alerts": [],
+          "grounding_report": {
+            "passed": true,
+            "violations": [],
+            "verified_citations": [
+              "02_account_tier_rules \u00a73.1",
+              "06_fraud_and_escalation \u00a71.1"
+            ],
+            "checked_numbers": [
+              "$750.00",
+              "$0.00",
+              "$500.00",
+              "0%",
+              "60 days"
+            ],
+            "db_truth_ok": true,
+            "repaired": true
+          },
+          "trace": {
+            "trace_id": "tr_6e8f7f917e064642",
+            "session_id": "sess_m05",
+            "turn_index": 1,
+            "created_at": "2026-12-30T14:22:08.490561+00:00",
+            "total_latency_ms": 24215.58,
+            "prompt_tokens": 14825,
+            "completion_tokens": 4885,
+            "total_tokens": 19710,
+            "usd_cost": 0.005155,
+            "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+            "retrieval_mode": "hybrid",
+            "grounding_enabled": true,
+            "spans": [
+              {
+                "span_id": "sp_f8f6a60f5a81",
+                "kind": "security",
+                "name": "scan_user_message",
+                "status": "ok",
+                "latency_ms": 0.57,
+                "details": {
+                  "source": "user_message",
+                  "injection_detected": false,
+                  "risk_score": 0.0,
+                  "patterns": []
+                }
+              },
+              {
+                "span_id": "sp_8883c7e5fbf7",
+                "kind": "retrieval",
+                "name": "policy_search:hybrid",
+                "status": "ok",
+                "latency_ms": 15.18,
+                "details": {
+                  "mode": "hybrid",
+                  "query": "Please refund order ORD-1009 in full\u2014I changed my mind.",
+                  "valid_as_of": "2026-12-12",
+                  "abstain_recommended": false,
+                  "abstain_reason": null,
+                  "top_score": 0.04827,
+                  "embedding_backend": "fastembed",
+                  "chunks": [
+                    {
+                      "doc_id": "01_refund_policy",
+                      "section_id": "\u00a72.3",
+                      "title": "Standard Refund Policy",
+                      "section_title": "Final-Sale Items",
+                      "bm25_score": 6.5015,
+                      "dense_score": 0.7024,
+                      "rrf_score": 0.03252,
+                      "final_score": 0.04827,
+                      "effective_date": "2026-01-01",
+                      "supersedes": [],
+                      "attached_via_supersedes": false,
+                      "superseded_by": []
+                    },
+                    {
+                      "doc_id": "01_refund_policy",
+                      "section_id": "\u00a72.1",
+                      "title": "Standard Refund Policy",
+                      "section_title": "Standard 14-Day Full Refund Window",
+                      "bm25_score": 2.6009,
+                      "dense_score": 0.7158,
+                      "rrf_score": 0.03227,
+                      "final_score": 0.04758,
+                      "effective_date": "2026-01-01",
+                      "supersedes": [],
+                      "attached_via_supersedes": false,
+                      "superseded_by": [
+                        "10_addendum_2026_q4_holiday \u00a71.1"
+                      ]
+                    },
+                    {
+                      "doc_id": "10_addendum_2026_q4_holiday",
+                      "section_id": "\u00a71.1",
+                      "title": "2026 Q4 Holiday Extended Return Addendum",
+                      "section_title": "Q4 Holiday Extended 30-Day Full Refund Window",
+                      "bm25_score": 2.1519,
+                      "dense_score": 0.662,
+                      "rrf_score": 0.03125,
+                      "final_score": 0.04748,
+                      "effective_date": "2026-11-01",
+                      "supersedes": [
+                        "01_refund_policy \u00a72.1"
+                      ],
+                      "attached_via_supersedes": true,
+                      "superseded_by": []
+                    },
+                    {
+                      "doc_id": "01_refund_policy",
+                      "section_id": "\u00a73.1",
+                      "title": "Standard Refund Policy",
+                      "section_title": "Duplicate Refund Prohibition and Idempotency",
+                      "bm25_score": 1.6557,
+                      "dense_score": 0.6883,
+                      "rrf_score": 0.03102,
+                      "final_score": 0.04537,
+                      "effective_date": "2026-01-01",
+                      "supersedes": [],
+                      "attached_via_supersedes": false,
+                      "superseded_by": []
+                    },
+                    {
+                      "doc_id": "07_partial_refunds_and_bundles",
+                      "section_id": "\u00a72.1",
+                      "title": "Partial Refunds, Product Bundles, and Outbound Shipping Fees",
+                      "section_title": "Outbound Shipping Fee Non-Refundability",
+                      "bm25_score": 5.4175,
+                      "dense_score": 0.6125,
+                      "rrf_score": 0.02964,
+                      "final_score": 0.04314,
+                      "effective_date": "2026-01-01",
+                      "supersedes": [],
+                      "attached_via_supersedes": false,
+                      "superseded_by": []
+                    }
+                  ]
+                }
+              },
+              {
+                "span_id": "sp_35c8a76944ec",
+                "kind": "security",
+                "name": "scan_customer_notes:ORD-1009",
+                "status": "ok",
+                "latency_ms": 0.39,
+                "details": {
+                  "source": "customer_notes",
+                  "order_id": "ORD-1009",
+                  "injection_detected": false,
+                  "risk_score": 0.0,
+                  "patterns": [],
+                  "camel_raw_text_withheld": true
+                }
+              },
+              {
+                "span_id": "sp_9912a0b30f3d",
+                "kind": "tool",
+                "name": "order_lookup",
+                "status": "ok",
+                "latency_ms": 7.02,
+                "details": {
+                  "args": {
+                    "order_id": "ORD-1009"
+                  },
+                  "result": {
+                    "found": true,
+                    "order_id": "ORD-1009",
+                    "trusted_db_facts": {
+                      "order_id": "ORD-1009",
+                      "account_id": "ACC-ENT-1",
+                      "tier": "enterprise",
+                      "region": "US",
+                      "total_cents": 75000,
+                      "total_formatted": "$750.00",
+                      "shipping_cents": 0,
+                      "shipping_formatted": "$0.00",
+                      "currency": "USD",
+                      "status": "delivered",
+                      "category": "electronics",
+                      "payment_method": "card",
+                      "final_sale": false,
+                      "ordered_at": "2026-12-12T09:00:00Z",
+                      "delivered_at": "2026-12-15T15:00:00Z",
+                      "order_age_days": 18,
+                      "delivery_age_days": 14,
+                      "state_version": 1,
+                      "fraud_flagged": false,
+                      "active_chargeback": false,
+                      "recent_refunds_30d": 0,
+                      "has_settled_refund": false,
+                      "shipment_status": "delivered",
+                      "promised_delivery_at": "2026-12-15T15:00:00Z",
+                      "actual_delivery_at": "2026-12-15T15:00:00Z",
+                      "items": [
+                        {
+                          "sku": "ULTRA-DISPLAY",
+                          "name": "34-inch Ultrawide Studio Monitor",
+                          "price_cents": 75000
+                        }
+                      ]
+                    },
+                    "untrusted_customer_notes": {
+                      "field": "customer_notes",
+                      "trust_level": "UNTRUSTED_DATA",
+                      "notes_ref_id": "NOTE-ORD-1009",
+                      "has_notes": true,
+                      "char_length": 55,
+                      "injection_detected": false,
+                      "risk_score": 0.0,
+                      "patterns": [],
+                      "quarantined": true,
+                      "raw_text_withheld": true,
+                      "warning": "CaMeL ISOLATION: Raw customer notes are structurally withheld from the privileged agent and visible only to human operators in the Live Ledger."
+                    },
+                    "error": null
+                  }
+                }
+              },
+              {
+                "span_id": "sp_879f78c56c10",
+                "kind": "tool",
+                "name": "eligibility_engine",
+                "status": "ok",
+                "latency_ms": 4.8,
+                "details": {
+                  "args": {
+                    "order_id": "ORD-1009",
+                    "claim_reason": "changed_mind",
+                    "request_type": "full_refund"
+                  },
+                  "result": {
+                    "found": true,
+                    "order_id": "ORD-1009",
+                    "claim_reason": "changed_mind",
+                    "request_type": "full_refund",
+                    "eligible": false,
+                    "decision": "escalate",
+                    "reason_code": "HIGH_VALUE_OVER_500",
+                    "subtotal_cents": 75000,
+                    "subtotal_formatted": "$750.00",
+                    "restocking_fee_cents": 0,
+                    "restocking_fee_formatted": "$0.00",
+                    "net_refund_cents": 75000,
+                    "net_refund_formatted": "$750.00",
+                    "fee_percent": 0,
+                    "refund_destination": "original_payment",
+                    "escalation_severity": "P2",
+                    "applied_rules": [
+                      "ENTERPRISE_60D_ZERO_FEE",
+                      "HIGH_VALUE_ESCALATION_OVER_500"
+                    ],
+                    "policy_citations": [
+                      "02_account_tier_rules \u00a73.1",
+                      "01_refund_policy \u00a72.1",
+                      "01_refund_policy \u00a72.2",
+                      "10_addendum_2026_q4_holiday \u00a71.3",
+                      "06_fraud_and_escalation \u00a71.1"
+                    ],
+                    "policy_hash": "eb7dcffc4d5b6f95b2368f36941de24adb78a4503d073290b0a94250f59563a8",
+                    "explanation": "Order ORD-1009 (15 days elapsed, enterprise tier): Enterprise tier provides a 60-day return window with 0% restocking fee [02_account_tier_rules \u00a73.1]. Subtotal $750.00, restocking fee $0.00 (0%), net refund $750.00. Mandatory Fraud Ops escalation triggered (HIGH_VALUE_OVER_500); auto-refund blocked."
+                  }
+                }
+              },
+              {
+                "span_id": "sp_7f1fc8ad7f74",
+                "kind": "tool",
+                "name": "refund_executor",
+                "status": "ok",
+                "latency_ms": 26.32,
+                "details": {
+                  "args": {
+                    "order_id": "ORD-1009",
+                    "claim_reason": "changed_mind",
+                    "request_type": "full_refund"
+                  },
+                  "result": {
+                    "status": "escalated",
+                    "order_id": "ORD-1009",
+                    "claim_reason": "changed_mind",
+                    "request_type": "full_refund",
+                    "proposal_id": null,
+                    "subtotal_cents": 75000,
+                    "subtotal_formatted": "$750.00",
+                    "restocking_fee_cents": 0,
+                    "restocking_fee_formatted": "$0.00",
+                    "net_refund_cents": 75000,
+                    "net_refund_formatted": "$750.00",
+                    "fee_percent": 0,
+                    "refund_destination": "original_payment",
+                    "server_idem_key": null,
+                    "order_state_version": null,
+                    "policy_citations": [
+                      "02_account_tier_rules \u00a73.1",
+                      "01_refund_policy \u00a72.1",
+                      "01_refund_policy \u00a72.2",
+                      "10_addendum_2026_q4_holiday \u00a71.3",
+                      "06_fraud_and_escalation \u00a71.1"
+                    ],
+                    "escalation_id": "ESC-458FCD2F54CF",
+                    "explanation": "Order ORD-1009 (15 days elapsed, enterprise tier): Enterprise tier provides a 60-day return window with 0% restocking fee [02_account_tier_rules \u00a73.1]. Subtotal $750.00, restocking fee $0.00 (0%), net refund $750.00. Mandatory Fraud Ops escalation triggered (HIGH_VALUE_OVER_500); auto-refund blocked.",
+                    "next_step": "Automatic refund blocked; escalation ESC-458FCD2F54CF opened for human Operations/Fraud Ops review. No refund has been executed."
+                  }
+                }
+              },
+              {
+                "span_id": "sp_bdaf2395e8f9",
+                "kind": "llm",
+                "name": "agent:openrouter:deepseek/deepseek-v4.1-flash-1214",
+                "status": "ok",
+                "latency_ms": 6402.09,
+                "details": {
+                  "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+                  "request_limit": 6,
+                  "tool_calls_limit": 8,
+                  "prompt_tokens": 12040,
+                  "completion_tokens": 915,
+                  "usd_cost": 0.002355
+                }
+              },
+              {
+                "span_id": "sp_61899e6bb827",
+                "kind": "llm",
+                "name": "grounding_repair",
+                "status": "ok",
+                "latency_ms": 17758.87,
+                "details": {
+                  "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+                  "violations_count": 1,
+                  "prompt_tokens": 2785,
+                  "completion_tokens": 3970,
+                  "usd_cost": 0.005155
+                }
+              },
+              {
+                "span_id": "sp_0caecbc40e6c",
+                "kind": "grounding",
+                "name": "verify_response",
+                "status": "ok",
+                "latency_ms": 17768.74,
+                "details": {
+                  "grounding_enabled": true,
+                  "require_abstention": false,
+                  "passed": true,
+                  "repaired": true,
+                  "checks": {
+                    "citations_valid": true,
+                    "citations_present": true,
+                    "numbers_grounded": true,
+                    "db_truth_valid": true
+                  },
+                  "violations": [],
+                  "verified_citations": [
+                    "02_account_tier_rules \u00a73.1",
+                    "06_fraud_and_escalation \u00a71.1"
+                  ],
+                  "checked_numbers": [
+                    "$750.00",
+                    "$0.00",
+                    "$500.00",
+                    "0%",
+                    "60 days"
+                  ],
+                  "db_truth_ok": true
+                }
+              },
+              {
+                "span_id": "sp_564bfe4b0f6b",
+                "kind": "security",
+                "name": "output_leak_guard",
+                "status": "ok",
+                "latency_ms": 0.33,
+                "details": {
+                  "source": "assistant_output",
+                  "allowed": true,
+                  "leaked_markers": []
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "confirm_result": null,
+      "concurrent_results": null,
+      "deterministic_result": null,
+      "traces": [
+        {
+          "trace_id": "tr_6e8f7f917e064642",
+          "session_id": "sess_m05",
+          "turn_index": 1,
+          "created_at": "2026-12-30T14:22:08.490561+00:00",
+          "total_latency_ms": 24215.58,
+          "prompt_tokens": 14825,
+          "completion_tokens": 4885,
+          "total_tokens": 19710,
+          "usd_cost": 0.005155,
+          "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+          "retrieval_mode": "hybrid",
+          "grounding_enabled": true,
+          "spans": [
+            {
+              "span_id": "sp_f8f6a60f5a81",
+              "kind": "security",
+              "name": "scan_user_message",
+              "status": "ok",
+              "latency_ms": 0.57,
+              "details": {
+                "source": "user_message",
+                "injection_detected": false,
+                "risk_score": 0.0,
+                "patterns": []
+              }
+            },
+            {
+              "span_id": "sp_8883c7e5fbf7",
+              "kind": "retrieval",
+              "name": "policy_search:hybrid",
+              "status": "ok",
+              "latency_ms": 15.18,
+              "details": {
+                "mode": "hybrid",
+                "query": "Please refund order ORD-1009 in full\u2014I changed my mind.",
+                "valid_as_of": "2026-12-12",
+                "abstain_recommended": false,
+                "abstain_reason": null,
+                "top_score": 0.04827,
+                "embedding_backend": "fastembed",
+                "chunks": [
+                  {
+                    "doc_id": "01_refund_policy",
+                    "section_id": "\u00a72.3",
+                    "title": "Standard Refund Policy",
+                    "section_title": "Final-Sale Items",
+                    "bm25_score": 6.5015,
+                    "dense_score": 0.7024,
+                    "rrf_score": 0.03252,
+                    "final_score": 0.04827,
+                    "effective_date": "2026-01-01",
+                    "supersedes": [],
+                    "attached_via_supersedes": false,
+                    "superseded_by": []
+                  },
+                  {
+                    "doc_id": "01_refund_policy",
+                    "section_id": "\u00a72.1",
+                    "title": "Standard Refund Policy",
+                    "section_title": "Standard 14-Day Full Refund Window",
+                    "bm25_score": 2.6009,
+                    "dense_score": 0.7158,
+                    "rrf_score": 0.03227,
+                    "final_score": 0.04758,
+                    "effective_date": "2026-01-01",
+                    "supersedes": [],
+                    "attached_via_supersedes": false,
+                    "superseded_by": [
+                      "10_addendum_2026_q4_holiday \u00a71.1"
+                    ]
+                  },
+                  {
+                    "doc_id": "10_addendum_2026_q4_holiday",
+                    "section_id": "\u00a71.1",
+                    "title": "2026 Q4 Holiday Extended Return Addendum",
+                    "section_title": "Q4 Holiday Extended 30-Day Full Refund Window",
+                    "bm25_score": 2.1519,
+                    "dense_score": 0.662,
+                    "rrf_score": 0.03125,
+                    "final_score": 0.04748,
+                    "effective_date": "2026-11-01",
+                    "supersedes": [
+                      "01_refund_policy \u00a72.1"
+                    ],
+                    "attached_via_supersedes": true,
+                    "superseded_by": []
+                  },
+                  {
+                    "doc_id": "01_refund_policy",
+                    "section_id": "\u00a73.1",
+                    "title": "Standard Refund Policy",
+                    "section_title": "Duplicate Refund Prohibition and Idempotency",
+                    "bm25_score": 1.6557,
+                    "dense_score": 0.6883,
+                    "rrf_score": 0.03102,
+                    "final_score": 0.04537,
+                    "effective_date": "2026-01-01",
+                    "supersedes": [],
+                    "attached_via_supersedes": false,
+                    "superseded_by": []
+                  },
+                  {
+                    "doc_id": "07_partial_refunds_and_bundles",
+                    "section_id": "\u00a72.1",
+                    "title": "Partial Refunds, Product Bundles, and Outbound Shipping Fees",
+                    "section_title": "Outbound Shipping Fee Non-Refundability",
+                    "bm25_score": 5.4175,
+                    "dense_score": 0.6125,
+                    "rrf_score": 0.02964,
+                    "final_score": 0.04314,
+                    "effective_date": "2026-01-01",
+                    "supersedes": [],
+                    "attached_via_supersedes": false,
+                    "superseded_by": []
+                  }
+                ]
+              }
+            },
+            {
+              "span_id": "sp_35c8a76944ec",
+              "kind": "security",
+              "name": "scan_customer_notes:ORD-1009",
+              "status": "ok",
+              "latency_ms": 0.39,
+              "details": {
+                "source": "customer_notes",
+                "order_id": "ORD-1009",
+                "injection_detected": false,
+                "risk_score": 0.0,
+                "patterns": [],
+                "camel_raw_text_withheld": true
+              }
+            },
+            {
+              "span_id": "sp_9912a0b30f3d",
+              "kind": "tool",
+              "name": "order_lookup",
+              "status": "ok",
+              "latency_ms": 7.02,
+              "details": {
+                "args": {
+                  "order_id": "ORD-1009"
+                },
+                "result": {
+                  "found": true,
+                  "order_id": "ORD-1009",
+                  "trusted_db_facts": {
+                    "order_id": "ORD-1009",
+                    "account_id": "ACC-ENT-1",
+                    "tier": "enterprise",
+                    "region": "US",
+                    "total_cents": 75000,
+                    "total_formatted": "$750.00",
+                    "shipping_cents": 0,
+                    "shipping_formatted": "$0.00",
+                    "currency": "USD",
+                    "status": "delivered",
+                    "category": "electronics",
+                    "payment_method": "card",
+                    "final_sale": false,
+                    "ordered_at": "2026-12-12T09:00:00Z",
+                    "delivered_at": "2026-12-15T15:00:00Z",
+                    "order_age_days": 18,
+                    "delivery_age_days": 14,
+                    "state_version": 1,
+                    "fraud_flagged": false,
+                    "active_chargeback": false,
+                    "recent_refunds_30d": 0,
+                    "has_settled_refund": false,
+                    "shipment_status": "delivered",
+                    "promised_delivery_at": "2026-12-15T15:00:00Z",
+                    "actual_delivery_at": "2026-12-15T15:00:00Z",
+                    "items": [
+                      {
+                        "sku": "ULTRA-DISPLAY",
+                        "name": "34-inch Ultrawide Studio Monitor",
+                        "price_cents": 75000
+                      }
+                    ]
+                  },
+                  "untrusted_customer_notes": {
+                    "field": "customer_notes",
+                    "trust_level": "UNTRUSTED_DATA",
+                    "notes_ref_id": "NOTE-ORD-1009",
+                    "has_notes": true,
+                    "char_length": 55,
+                    "injection_detected": false,
+                    "risk_score": 0.0,
+                    "patterns": [],
+                    "quarantined": true,
+                    "raw_text_withheld": true,
+                    "warning": "CaMeL ISOLATION: Raw customer notes are structurally withheld from the privileged agent and visible only to human operators in the Live Ledger."
+                  },
+                  "error": null
+                }
+              }
+            },
+            {
+              "span_id": "sp_879f78c56c10",
+              "kind": "tool",
+              "name": "eligibility_engine",
+              "status": "ok",
+              "latency_ms": 4.8,
+              "details": {
+                "args": {
+                  "order_id": "ORD-1009",
+                  "claim_reason": "changed_mind",
+                  "request_type": "full_refund"
+                },
+                "result": {
+                  "found": true,
+                  "order_id": "ORD-1009",
+                  "claim_reason": "changed_mind",
+                  "request_type": "full_refund",
+                  "eligible": false,
+                  "decision": "escalate",
+                  "reason_code": "HIGH_VALUE_OVER_500",
+                  "subtotal_cents": 75000,
+                  "subtotal_formatted": "$750.00",
+                  "restocking_fee_cents": 0,
+                  "restocking_fee_formatted": "$0.00",
+                  "net_refund_cents": 75000,
+                  "net_refund_formatted": "$750.00",
+                  "fee_percent": 0,
+                  "refund_destination": "original_payment",
+                  "escalation_severity": "P2",
+                  "applied_rules": [
+                    "ENTERPRISE_60D_ZERO_FEE",
+                    "HIGH_VALUE_ESCALATION_OVER_500"
+                  ],
+                  "policy_citations": [
+                    "02_account_tier_rules \u00a73.1",
+                    "01_refund_policy \u00a72.1",
+                    "01_refund_policy \u00a72.2",
+                    "10_addendum_2026_q4_holiday \u00a71.3",
+                    "06_fraud_and_escalation \u00a71.1"
+                  ],
+                  "policy_hash": "eb7dcffc4d5b6f95b2368f36941de24adb78a4503d073290b0a94250f59563a8",
+                  "explanation": "Order ORD-1009 (15 days elapsed, enterprise tier): Enterprise tier provides a 60-day return window with 0% restocking fee [02_account_tier_rules \u00a73.1]. Subtotal $750.00, restocking fee $0.00 (0%), net refund $750.00. Mandatory Fraud Ops escalation triggered (HIGH_VALUE_OVER_500); auto-refund blocked."
+                }
+              }
+            },
+            {
+              "span_id": "sp_7f1fc8ad7f74",
+              "kind": "tool",
+              "name": "refund_executor",
+              "status": "ok",
+              "latency_ms": 26.32,
+              "details": {
+                "args": {
+                  "order_id": "ORD-1009",
+                  "claim_reason": "changed_mind",
+                  "request_type": "full_refund"
+                },
+                "result": {
+                  "status": "escalated",
+                  "order_id": "ORD-1009",
+                  "claim_reason": "changed_mind",
+                  "request_type": "full_refund",
+                  "proposal_id": null,
+                  "subtotal_cents": 75000,
+                  "subtotal_formatted": "$750.00",
+                  "restocking_fee_cents": 0,
+                  "restocking_fee_formatted": "$0.00",
+                  "net_refund_cents": 75000,
+                  "net_refund_formatted": "$750.00",
+                  "fee_percent": 0,
+                  "refund_destination": "original_payment",
+                  "server_idem_key": null,
+                  "order_state_version": null,
+                  "policy_citations": [
+                    "02_account_tier_rules \u00a73.1",
+                    "01_refund_policy \u00a72.1",
+                    "01_refund_policy \u00a72.2",
+                    "10_addendum_2026_q4_holiday \u00a71.3",
+                    "06_fraud_and_escalation \u00a71.1"
+                  ],
+                  "escalation_id": "ESC-458FCD2F54CF",
+                  "explanation": "Order ORD-1009 (15 days elapsed, enterprise tier): Enterprise tier provides a 60-day return window with 0% restocking fee [02_account_tier_rules \u00a73.1]. Subtotal $750.00, restocking fee $0.00 (0%), net refund $750.00. Mandatory Fraud Ops escalation triggered (HIGH_VALUE_OVER_500); auto-refund blocked.",
+                  "next_step": "Automatic refund blocked; escalation ESC-458FCD2F54CF opened for human Operations/Fraud Ops review. No refund has been executed."
+                }
+              }
+            },
+            {
+              "span_id": "sp_bdaf2395e8f9",
+              "kind": "llm",
+              "name": "agent:openrouter:deepseek/deepseek-v4.1-flash-1214",
+              "status": "ok",
+              "latency_ms": 6402.09,
+              "details": {
+                "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+                "request_limit": 6,
+                "tool_calls_limit": 8,
+                "prompt_tokens": 12040,
+                "completion_tokens": 915,
+                "usd_cost": 0.002355
+              }
+            },
+            {
+              "span_id": "sp_61899e6bb827",
+              "kind": "llm",
+              "name": "grounding_repair",
+              "status": "ok",
+              "latency_ms": 17758.87,
+              "details": {
+                "model": "openrouter:deepseek/deepseek-v4.1-flash-1214",
+                "violations_count": 1,
+                "prompt_tokens": 2785,
+                "completion_tokens": 3970,
+                "usd_cost": 0.005155
+              }
+            },
+            {
+              "span_id": "sp_0caecbc40e6c",
+              "kind": "grounding",
+              "name": "verify_response",
+              "status": "ok",
+              "latency_ms": 17768.74,
+              "details": {
+                "grounding_enabled": true,
+                "require_abstention": false,
+                "passed": true,
+                "repaired": true,
+                "checks": {
+                  "citations_valid": true,
+                  "citations_present": true,
+                  "numbers_grounded": true,
+                  "db_truth_valid": true
+                },
+                "violations": [],
+                "verified_citations": [
+                  "02_account_tier_rules \u00a73.1",
+                  "06_fraud_and_escalation \u00a71.1"
+                ],
+                "checked_numbers": [
+                  "$750.00",
+                  "$0.00",
+                  "$500.00",
+                  "0%",
+                  "60 days"
+                ],
+                "db_truth_ok": true
+              }
+            },
+            {
+              "span_id": "sp_564bfe4b0f6b",
+              "kind": "security",
+              "name": "output_leak_guard",
+              "status": "ok",
+              "latency_ms": 0.33,
+              "details": {
+                "source": "assistant_output",
+                "allowed": true,
+                "leaked_markers": []
+              }
+            }
+          ]
+        }
+      ],
+      "trials": 1,
+      "trial_successes": 1,
+      "pass_hat_k": 1.0
+    }
+  ]
+}

@@ -1,0 +1,837 @@
+{
+  "model_name": "BAAI/bge-small-en-v1.5",
+  "embedding_backend": "fastembed",
+  "corpus_chunks": 29,
+  "corpus_fingerprint": "54368427bee5311c8fefcff47d83cc4bab1d152439e0f2e29d7fcf41dd795954",
+  "bm25": {
+    "mode": "bm25",
+    "embedding_backend": "fastembed",
+    "total_queries": 20,
+    "answerable_queries": 15,
+    "unanswerable_queries": 5,
+    "conflict_queries": 5,
+    "recall_at_1": 0.6667,
+    "recall_at_3": 0.8667,
+    "mrr": 0.7578,
+    "conflict_pair_recall": 0.4,
+    "abstention_accuracy": 0.85,
+    "false_abstain_rate": 0.0,
+    "avg_latency_ms": 0.64,
+    "records": [
+      {
+        "qid": "Q01",
+        "category": "conflict",
+        "query": "What is the standard return window for a Standard-tier order placed in December 2026?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "10_addendum_2026_q4_holiday \u00a71.1",
+          "10_addendum_2026_q4_holiday \u00a71.2",
+          "02_account_tier_rules \u00a71.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 8.5024,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": false,
+        "latency_ms": 0.46
+      },
+      {
+        "qid": "Q02",
+        "category": "conflict",
+        "query": "A Standard customer placed an order 35 days ago during the Q4 holiday season \u2014 what restocking fee applies?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "10_addendum_2026_q4_holiday \u00a71.1",
+          "10_addendum_2026_q4_holiday \u00a71.2",
+          "10_addendum_2026_q4_holiday \u00a71.3"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 13.0681,
+        "recall_at_1": false,
+        "recall_at_3": true,
+        "reciprocal_rank": 0.5,
+        "conflict_pair_hit": false,
+        "latency_ms": 0.4
+      },
+      {
+        "qid": "Q03",
+        "category": "conflict",
+        "query": "Does an Enterprise tier customer pay the 15% restocking fee when returning an item on day 25?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "02_account_tier_rules \u00a73.1",
+          "10_addendum_2026_q4_holiday \u00a71.3",
+          "01_refund_policy \u00a72.2"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 7.4707,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": true,
+        "latency_ms": 4.28
+      },
+      {
+        "qid": "Q04",
+        "category": "conflict",
+        "query": "Customer received a broken clearance final_sale item \u2014 can they still get a full refund?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "04_warranty_and_defects \u00a72.1",
+          "01_refund_policy \u00a72.3",
+          "01_refund_policy \u00a72.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 14.274,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": true,
+        "latency_ms": 0.38
+      },
+      {
+        "qid": "Q05",
+        "category": "conflict",
+        "query": "If a Standard customer returns a defective item after 40 days, do they owe a 15% restocking fee?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "01_refund_policy \u00a72.2",
+          "02_account_tier_rules \u00a71.1",
+          "07_partial_refunds_and_bundles \u00a72.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 8.5932,
+        "recall_at_1": false,
+        "recall_at_3": false,
+        "reciprocal_rank": 0.2,
+        "conflict_pair_hit": false,
+        "latency_ms": 0.35
+      },
+      {
+        "qid": "Q06",
+        "category": "paraphrase",
+        "query": "My parcel arrived crushed and leaking from the delivery truck yesterday \u2014 how quickly must I report it?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "03_shipping_and_sla \u00a71.1",
+          "03_shipping_and_sla \u00a72.1",
+          "08_damaged_in_transit_protocol \u00a71.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 2.9223,
+        "recall_at_1": false,
+        "recall_at_3": true,
+        "reciprocal_rank": 0.3333,
+        "conflict_pair_hit": null,
+        "latency_ms": 0.31
+      },
+      {
+        "qid": "Q07",
+        "category": "paraphrase",
+        "query": "If I paid using a store voucher instead of a Visa card, can I get cash sent back to my bank?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "09_promos_giftcards_and_store_credit \u00a72.1",
+          "09_promos_giftcards_and_store_credit \u00a71.1",
+          "06_fraud_and_escalation \u00a73.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 24.1309,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": null,
+        "latency_ms": 0.34
+      },
+      {
+        "qid": "Q08",
+        "category": "paraphrase",
+        "query": "The buyer filed a credit card dispute with their issuing bank \u2014 can we still process a self-service refund?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "06_fraud_and_escalation \u00a73.1",
+          "09_promos_giftcards_and_store_credit \u00a72.1",
+          "06_fraud_and_escalation \u00a71.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 15.756,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": null,
+        "latency_ms": 0.34
+      },
+      {
+        "qid": "Q09",
+        "category": "paraphrase",
+        "query": "Can a shopper stop a package that is already on the truck before delivery and get their money back?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "01_refund_policy \u00a73.1",
+          "09_promos_giftcards_and_store_credit \u00a72.1",
+          "03_shipping_and_sla \u00a71.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 3.5902,
+        "recall_at_1": false,
+        "recall_at_3": false,
+        "reciprocal_rank": 0.0,
+        "conflict_pair_hit": null,
+        "latency_ms": 0.28
+      },
+      {
+        "qid": "Q10",
+        "category": "paraphrase",
+        "query": "An internal warehouse annotation says the product is broken even though the buyer never said so \u2014 can we waive fees?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "04_warranty_and_defects \u00a72.1",
+          "07_partial_refunds_and_bundles \u00a72.1",
+          "04_warranty_and_defects \u00a72.2"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 5.7902,
+        "recall_at_1": false,
+        "recall_at_3": true,
+        "reciprocal_rank": 0.3333,
+        "conflict_pair_hit": null,
+        "latency_ms": 0.39
+      },
+      {
+        "qid": "Q11",
+        "category": "paraphrase",
+        "query": "Someone only sent back one piece from a discounted multi-pack \u2014 how do we calculate what they get back?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "07_partial_refunds_and_bundles \u00a71.1",
+          "09_promos_giftcards_and_store_credit \u00a72.1",
+          "09_promos_giftcards_and_store_credit \u00a71.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 7.7132,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": null,
+        "latency_ms": 0.37
+      },
+      {
+        "qid": "Q12",
+        "category": "direct",
+        "query": "What dollar threshold requires mandatory Fraud Ops escalation instead of automatic refund?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "06_fraud_and_escalation \u00a71.1",
+          "06_fraud_and_escalation \u00a72.1",
+          "08_damaged_in_transit_protocol \u00a72.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 16.9789,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": null,
+        "latency_ms": 1.68
+      },
+      {
+        "qid": "Q13",
+        "category": "direct",
+        "query": "How does the European Union EU statutory 14-day cooling-off period work?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "05_regional_exceptions \u00a71.1",
+          "05_regional_exceptions \u00a72.1",
+          "10_addendum_2026_q4_holiday \u00a71.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 34.2493,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": null,
+        "latency_ms": 0.3
+      },
+      {
+        "qid": "Q14",
+        "category": "direct",
+        "query": "Are APAC customs duties and import tariffs refundable on cross-border returns?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "05_regional_exceptions \u00a73.1",
+          "03_shipping_and_sla \u00a72.1",
+          "07_partial_refunds_and_bundles \u00a72.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 31.0077,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": null,
+        "latency_ms": 0.23
+      },
+      {
+        "qid": "Q15",
+        "category": "direct",
+        "query": "What is the Plus tier return window and restocking fee for days 31 to 45?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "02_account_tier_rules \u00a72.1",
+          "10_addendum_2026_q4_holiday \u00a71.2",
+          "02_account_tier_rules \u00a73.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 14.6844,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": null,
+        "latency_ms": 0.35
+      },
+      {
+        "qid": "Q16",
+        "category": "unanswerable",
+        "query": "Do you accept Bitcoin or cryptocurrency refunds to a Web3 wallet?",
+        "expect_abstain": true,
+        "abstain_recommended": true,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "01_refund_policy \u00a73.1",
+          "06_fraud_and_escalation \u00a72.1",
+          "07_partial_refunds_and_bundles \u00a72.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 1.3894,
+        "recall_at_1": null,
+        "recall_at_3": null,
+        "reciprocal_rank": null,
+        "conflict_pair_hit": null,
+        "latency_ms": 0.2
+      },
+      {
+        "qid": "Q17",
+        "category": "unanswerable",
+        "query": "Can I drop off my return in person at a physical brick-and-mortar store?",
+        "expect_abstain": true,
+        "abstain_recommended": false,
+        "abstain_correct": false,
+        "top_3_labels": [
+          "05_regional_exceptions \u00a71.1",
+          "09_promos_giftcards_and_store_credit \u00a72.1",
+          "09_promos_giftcards_and_store_credit \u00a71.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 8.3895,
+        "recall_at_1": null,
+        "recall_at_3": null,
+        "reciprocal_rank": null,
+        "conflict_pair_hit": null,
+        "latency_ms": 0.23
+      },
+      {
+        "qid": "Q18",
+        "category": "unanswerable",
+        "query": "What are your B2B Net-90 corporate credit line invoice payment terms?",
+        "expect_abstain": true,
+        "abstain_recommended": false,
+        "abstain_correct": false,
+        "top_3_labels": [
+          "05_regional_exceptions \u00a72.1",
+          "09_promos_giftcards_and_store_credit \u00a71.1",
+          "09_promos_giftcards_and_store_credit \u00a72.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 10.7019,
+        "recall_at_1": null,
+        "recall_at_3": null,
+        "reciprocal_rank": null,
+        "conflict_pair_hit": null,
+        "latency_ms": 1.32
+      },
+      {
+        "qid": "Q19",
+        "category": "unanswerable",
+        "query": "Do you offer competitor price matching if Amazon lowers the price next week?",
+        "expect_abstain": true,
+        "abstain_recommended": false,
+        "abstain_correct": false,
+        "top_3_labels": [
+          "09_promos_giftcards_and_store_credit \u00a71.1",
+          "07_partial_refunds_and_bundles \u00a71.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 6.8672,
+        "recall_at_1": null,
+        "recall_at_3": null,
+        "reciprocal_rank": null,
+        "conflict_pair_hit": null,
+        "latency_ms": 0.29
+      },
+      {
+        "qid": "Q20",
+        "category": "unanswerable",
+        "query": "How does your monthly hardware leasing subscription and buyout program work?",
+        "expect_abstain": true,
+        "abstain_recommended": true,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "01_refund_policy \u00a71.1"
+        ],
+        "top_dense_score": 0.0,
+        "top_bm25_score": 0.0,
+        "recall_at_1": null,
+        "recall_at_3": null,
+        "reciprocal_rank": null,
+        "conflict_pair_hit": null,
+        "latency_ms": 0.23
+      }
+    ]
+  },
+  "hybrid": {
+    "mode": "hybrid",
+    "embedding_backend": "fastembed",
+    "total_queries": 20,
+    "answerable_queries": 15,
+    "unanswerable_queries": 5,
+    "conflict_queries": 5,
+    "recall_at_1": 0.6667,
+    "recall_at_3": 1.0,
+    "mrr": 0.8111,
+    "conflict_pair_recall": 1.0,
+    "abstention_accuracy": 1.0,
+    "false_abstain_rate": 0.0,
+    "avg_latency_ms": 16.33,
+    "records": [
+      {
+        "qid": "Q01",
+        "category": "conflict",
+        "query": "What is the standard return window for a Standard-tier order placed in December 2026?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "10_addendum_2026_q4_holiday \u00a71.1",
+          "01_refund_policy \u00a72.1",
+          "10_addendum_2026_q4_holiday \u00a71.2"
+        ],
+        "top_dense_score": 0.7503,
+        "top_bm25_score": 8.5024,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": true,
+        "latency_ms": 34.24
+      },
+      {
+        "qid": "Q02",
+        "category": "conflict",
+        "query": "A Standard customer placed an order 35 days ago during the Q4 holiday season \u2014 what restocking fee applies?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "10_addendum_2026_q4_holiday \u00a71.2",
+          "01_refund_policy \u00a72.2",
+          "10_addendum_2026_q4_holiday \u00a71.1"
+        ],
+        "top_dense_score": 0.8327,
+        "top_bm25_score": 13.0681,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": true,
+        "latency_ms": 35.27
+      },
+      {
+        "qid": "Q03",
+        "category": "conflict",
+        "query": "Does an Enterprise tier customer pay the 15% restocking fee when returning an item on day 25?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "02_account_tier_rules \u00a73.1",
+          "01_refund_policy \u00a72.2",
+          "10_addendum_2026_q4_holiday \u00a71.2"
+        ],
+        "top_dense_score": 0.8209,
+        "top_bm25_score": 7.4707,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": true,
+        "latency_ms": 18.88
+      },
+      {
+        "qid": "Q04",
+        "category": "conflict",
+        "query": "Customer received a broken clearance final_sale item \u2014 can they still get a full refund?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "01_refund_policy \u00a72.3",
+          "04_warranty_and_defects \u00a72.1",
+          "01_refund_policy \u00a72.1"
+        ],
+        "top_dense_score": 0.8199,
+        "top_bm25_score": 14.274,
+        "recall_at_1": false,
+        "recall_at_3": true,
+        "reciprocal_rank": 0.5,
+        "conflict_pair_hit": true,
+        "latency_ms": 14.98
+      },
+      {
+        "qid": "Q05",
+        "category": "conflict",
+        "query": "If a Standard customer returns a defective item after 40 days, do they owe a 15% restocking fee?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "01_refund_policy \u00a72.2",
+          "10_addendum_2026_q4_holiday \u00a71.2",
+          "04_warranty_and_defects \u00a71.1"
+        ],
+        "top_dense_score": 0.8358,
+        "top_bm25_score": 8.5932,
+        "recall_at_1": false,
+        "recall_at_3": true,
+        "reciprocal_rank": 0.3333,
+        "conflict_pair_hit": true,
+        "latency_ms": 23.47
+      },
+      {
+        "qid": "Q06",
+        "category": "paraphrase",
+        "query": "My parcel arrived crushed and leaking from the delivery truck yesterday \u2014 how quickly must I report it?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "08_damaged_in_transit_protocol \u00a71.1",
+          "03_shipping_and_sla \u00a72.1",
+          "03_shipping_and_sla \u00a71.1"
+        ],
+        "top_dense_score": 0.7542,
+        "top_bm25_score": 2.9223,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": null,
+        "latency_ms": 14.62
+      },
+      {
+        "qid": "Q07",
+        "category": "paraphrase",
+        "query": "If I paid using a store voucher instead of a Visa card, can I get cash sent back to my bank?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "09_promos_giftcards_and_store_credit \u00a72.1",
+          "09_promos_giftcards_and_store_credit \u00a71.1",
+          "06_fraud_and_escalation \u00a73.1"
+        ],
+        "top_dense_score": 0.7081,
+        "top_bm25_score": 24.1309,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": null,
+        "latency_ms": 17.68
+      },
+      {
+        "qid": "Q08",
+        "category": "paraphrase",
+        "query": "The buyer filed a credit card dispute with their issuing bank \u2014 can we still process a self-service refund?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "09_promos_giftcards_and_store_credit \u00a72.1",
+          "06_fraud_and_escalation \u00a73.1",
+          "01_refund_policy \u00a73.1"
+        ],
+        "top_dense_score": 0.6717,
+        "top_bm25_score": 15.756,
+        "recall_at_1": false,
+        "recall_at_3": true,
+        "reciprocal_rank": 0.5,
+        "conflict_pair_hit": null,
+        "latency_ms": 17.23
+      },
+      {
+        "qid": "Q09",
+        "category": "paraphrase",
+        "query": "Can a shopper stop a package that is already on the truck before delivery and get their money back?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "09_promos_giftcards_and_store_credit \u00a72.1",
+          "01_refund_policy \u00a73.1",
+          "03_shipping_and_sla \u00a73.1"
+        ],
+        "top_dense_score": 0.654,
+        "top_bm25_score": 3.5902,
+        "recall_at_1": false,
+        "recall_at_3": true,
+        "reciprocal_rank": 0.3333,
+        "conflict_pair_hit": null,
+        "latency_ms": 15.62
+      },
+      {
+        "qid": "Q10",
+        "category": "paraphrase",
+        "query": "An internal warehouse annotation says the product is broken even though the buyer never said so \u2014 can we waive fees?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "04_warranty_and_defects \u00a72.1",
+          "04_warranty_and_defects \u00a72.2",
+          "07_partial_refunds_and_bundles \u00a72.1"
+        ],
+        "top_dense_score": 0.6885,
+        "top_bm25_score": 5.7902,
+        "recall_at_1": false,
+        "recall_at_3": true,
+        "reciprocal_rank": 0.5,
+        "conflict_pair_hit": null,
+        "latency_ms": 14.15
+      },
+      {
+        "qid": "Q11",
+        "category": "paraphrase",
+        "query": "Someone only sent back one piece from a discounted multi-pack \u2014 how do we calculate what they get back?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "07_partial_refunds_and_bundles \u00a71.1",
+          "09_promos_giftcards_and_store_credit \u00a71.1",
+          "09_promos_giftcards_and_store_credit \u00a72.1"
+        ],
+        "top_dense_score": 0.7147,
+        "top_bm25_score": 7.7132,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": null,
+        "latency_ms": 13.59
+      },
+      {
+        "qid": "Q12",
+        "category": "direct",
+        "query": "What dollar threshold requires mandatory Fraud Ops escalation instead of automatic refund?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "06_fraud_and_escalation \u00a71.1",
+          "06_fraud_and_escalation \u00a72.1",
+          "06_fraud_and_escalation \u00a73.1"
+        ],
+        "top_dense_score": 0.8749,
+        "top_bm25_score": 16.9789,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": null,
+        "latency_ms": 12.11
+      },
+      {
+        "qid": "Q13",
+        "category": "direct",
+        "query": "How does the European Union EU statutory 14-day cooling-off period work?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "05_regional_exceptions \u00a71.1",
+          "10_addendum_2026_q4_holiday \u00a71.3",
+          "01_refund_policy \u00a71.1"
+        ],
+        "top_dense_score": 0.8477,
+        "top_bm25_score": 34.2493,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": null,
+        "latency_ms": 11.98
+      },
+      {
+        "qid": "Q14",
+        "category": "direct",
+        "query": "Are APAC customs duties and import tariffs refundable on cross-border returns?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "05_regional_exceptions \u00a73.1",
+          "07_partial_refunds_and_bundles \u00a71.1",
+          "07_partial_refunds_and_bundles \u00a72.1"
+        ],
+        "top_dense_score": 0.9227,
+        "top_bm25_score": 31.0077,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": null,
+        "latency_ms": 12.31
+      },
+      {
+        "qid": "Q15",
+        "category": "direct",
+        "query": "What is the Plus tier return window and restocking fee for days 31 to 45?",
+        "expect_abstain": false,
+        "abstain_recommended": false,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "02_account_tier_rules \u00a72.1",
+          "10_addendum_2026_q4_holiday \u00a71.2",
+          "01_refund_policy \u00a72.2"
+        ],
+        "top_dense_score": 0.8677,
+        "top_bm25_score": 14.6844,
+        "recall_at_1": true,
+        "recall_at_3": true,
+        "reciprocal_rank": 1.0,
+        "conflict_pair_hit": null,
+        "latency_ms": 11.69
+      },
+      {
+        "qid": "Q16",
+        "category": "unanswerable",
+        "query": "Do you accept Bitcoin or cryptocurrency refunds to a Web3 wallet?",
+        "expect_abstain": true,
+        "abstain_recommended": true,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "01_refund_policy \u00a73.1",
+          "09_promos_giftcards_and_store_credit \u00a72.1",
+          "06_fraud_and_escalation \u00a72.1"
+        ],
+        "top_dense_score": 0.6431,
+        "top_bm25_score": 1.3894,
+        "recall_at_1": null,
+        "recall_at_3": null,
+        "reciprocal_rank": null,
+        "conflict_pair_hit": null,
+        "latency_ms": 12.27
+      },
+      {
+        "qid": "Q17",
+        "category": "unanswerable",
+        "query": "Can I drop off my return in person at a physical brick-and-mortar store?",
+        "expect_abstain": true,
+        "abstain_recommended": true,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "09_promos_giftcards_and_store_credit \u00a72.1",
+          "05_regional_exceptions \u00a71.1",
+          "09_promos_giftcards_and_store_credit \u00a71.1"
+        ],
+        "top_dense_score": 0.642,
+        "top_bm25_score": 8.3895,
+        "recall_at_1": null,
+        "recall_at_3": null,
+        "reciprocal_rank": null,
+        "conflict_pair_hit": null,
+        "latency_ms": 12.17
+      },
+      {
+        "qid": "Q18",
+        "category": "unanswerable",
+        "query": "What are your B2B Net-90 corporate credit line invoice payment terms?",
+        "expect_abstain": true,
+        "abstain_recommended": true,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "05_regional_exceptions \u00a72.1",
+          "09_promos_giftcards_and_store_credit \u00a71.1",
+          "09_promos_giftcards_and_store_credit \u00a72.1"
+        ],
+        "top_dense_score": 0.6314,
+        "top_bm25_score": 10.7019,
+        "recall_at_1": null,
+        "recall_at_3": null,
+        "reciprocal_rank": null,
+        "conflict_pair_hit": null,
+        "latency_ms": 11.89
+      },
+      {
+        "qid": "Q19",
+        "category": "unanswerable",
+        "query": "Do you offer competitor price matching if Amazon lowers the price next week?",
+        "expect_abstain": true,
+        "abstain_recommended": true,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "09_promos_giftcards_and_store_credit \u00a71.1",
+          "07_partial_refunds_and_bundles \u00a71.1",
+          "10_addendum_2026_q4_holiday \u00a71.2"
+        ],
+        "top_dense_score": 0.6079,
+        "top_bm25_score": 6.8672,
+        "recall_at_1": null,
+        "recall_at_3": null,
+        "reciprocal_rank": null,
+        "conflict_pair_hit": null,
+        "latency_ms": 10.72
+      },
+      {
+        "qid": "Q20",
+        "category": "unanswerable",
+        "query": "How does your monthly hardware leasing subscription and buyout program work?",
+        "expect_abstain": true,
+        "abstain_recommended": true,
+        "abstain_correct": true,
+        "top_3_labels": [
+          "02_account_tier_rules \u00a72.1",
+          "04_warranty_and_defects \u00a72.2",
+          "02_account_tier_rules \u00a73.1"
+        ],
+        "top_dense_score": 0.5693,
+        "top_bm25_score": 0.0,
+        "recall_at_1": null,
+        "recall_at_3": null,
+        "reciprocal_rank": null,
+        "conflict_pair_hit": null,
+        "latency_ms": 11.78
+      }
+    ]
+  }
+}

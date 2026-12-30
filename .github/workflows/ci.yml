@@ -1,0 +1,67 @@
+name: OpsLedger CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend:
+    name: Backend Lint, Tests, Proofs & Retrieval Ablation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv and Python 3.13
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync
+
+      - name: Lint with ruff
+        run: uv run ruff check .
+
+      - name: Run full pytest suite
+        run: uv run pytest -v
+
+      - name: Run 100-attack adversarial proof harness
+        run: uv run python -m app.proofs
+
+      - name: Validate 35-case core & 10-case holdout eval schemas
+        run: |
+          uv run python -m evals.run --validate
+          uv run python -m evals.run --holdout --validate
+
+      - name: Run 200-seed VOPR Deterministic Simulation Test
+        run: uv run python -m tests.test_dst_simulation --seeds 200
+
+      - name: Run BM25 vs Hybrid RRF retrieval ablation with CI gates
+        run: uv run python -m evals.retrieval_ablation --check
+
+  frontend:
+    name: Frontend Typecheck & Production Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production bundle
+        run: npm run build

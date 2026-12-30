@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: opsledger
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: LLM_MODEL
+        value: openrouter:deepseek/deepseek-v4.1-flash-1214
+      - key: SIMULATION_NOW
+        value: "2026-12-30T12:00:00Z"
+      - key: WORKSPACES_DIR
+        value: /tmp/opsledger_workspaces
+      - key: OPSL_COOKIE_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
