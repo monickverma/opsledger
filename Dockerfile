@@ -40,10 +40,11 @@ COPY kb/ ./kb/
 COPY evals/ ./evals/
 COPY --from=frontend-builder /build/frontend/dist ./frontend/dist
 
-# Pre-warm fastembed ONNX model cache so container cold starts are instant
+# Pre-warm fastembed ONNX model cache and ensure UID 1000 (HF Spaces / non-root) write permissions
 RUN mkdir -p /app/.cache/fastembed /tmp/opsledger_workspaces \
-    && python -c "from fastembed import TextEmbedding; list(TextEmbedding('BAAI/bge-small-en-v1.5', cache_dir='/app/.cache/fastembed').embed(['warmup']))" \
-    || echo "Warning: fastembed warmup skipped (will load cached vectors.npz at runtime)"
+    && (python -c "from fastembed import TextEmbedding; list(TextEmbedding('BAAI/bge-small-en-v1.5', cache_dir='/app/.cache/fastembed').embed(['warmup']))" \
+        || echo "Warning: fastembed warmup skipped (will load cached vectors.npz at runtime)") \
+    && chmod -R a+rwX /app/.cache/fastembed /tmp/opsledger_workspaces
 
 EXPOSE 8000
 
