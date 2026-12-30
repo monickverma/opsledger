@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   Activity,
   AlertCircle,
@@ -35,6 +36,8 @@ import { DirectOpsPanel } from './components/DirectOpsPanel';
 import { ProposalApprovalModal } from './components/ProposalApprovalModal';
 import { CitationPopover } from './components/CitationPopover';
 import { ProofModal } from './components/ProofModal';
+import { SmoothScrollProvider } from './components/MotionPrimitives';
+import { QCLAY_EASE, UXD_SPRING, UXD_SPRING_SNAPPY } from './lib/motion';
 
 const SESSIONS_STORAGE_PREFIX = 'opsledger_sessions_v1_';
 
@@ -140,6 +143,7 @@ export function App() {
 
   const [busySettings, setBusySettings] = useState(false);
   const [busyReset, setBusyReset] = useState(false);
+  const [resetVersion, setResetVersion] = useState(0);
   const [sending, setSending] = useState(false);
   const [sendingElapsedSec, setSendingElapsedSec] = useState(0);
 
@@ -670,6 +674,7 @@ export function App() {
       setModalProposal(null);
       setLedgerVerifyResult(null);
       setBrokenSeq(null);
+      setResetVersion((v) => v + 1);
 
       const freshSession = createEmptySession();
       setSessions([freshSession]);
@@ -738,13 +743,30 @@ export function App() {
     : null;
 
   const isLockedWorkspace = activeView !== 'overview';
+  const hasOpenOverlay = Boolean(
+    modalProposal || proofModalOpen || paletteOpen || activeCitation,
+  );
+
+  useEffect(() => {
+    if (!hasOpenOverlay) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [hasOpenOverlay]);
 
   return (
-    <div
-      className={`flex min-h-screen flex-col bg-canvas text-ink ${
-        isLockedWorkspace ? 'lg:h-screen lg:overflow-hidden' : ''
-      }`}
-    >
+    <MotionConfig reducedMotion="user">
+      <SmoothScrollProvider
+        enabled={activeView === 'overview'}
+        locked={hasOpenOverlay}
+      >
+        <div
+          className={`flex min-h-screen flex-col bg-canvas text-ink ${
+            isLockedWorkspace ? 'lg:h-screen lg:overflow-hidden' : ''
+          }`}
+        >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:border focus:border-ink focus:bg-panel focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-ink"
@@ -768,61 +790,90 @@ export function App() {
         onInspectLedger={() => handleInspectLedgerTab('audit_ledger')}
       />
 
-      {/* Global Error / Notice Rail */}
-      {errorBanner && (
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-between gap-2 border-b border-danger-border bg-danger-bg px-4 py-2 text-xs text-danger sm:px-6"
-        >
-          <div className="flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{errorBanner}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void hydrateAll()}
-              className="inline-flex items-center gap-1 rounded-full border border-danger bg-panel px-2.5 py-0.5 font-medium text-danger hover:bg-danger hover:text-white"
-            >
-              <RefreshCw className="h-3 w-3" aria-hidden="true" />
-              Retry
-            </button>
-            <button
-              type="button"
-              onClick={() => setErrorBanner(null)}
-              aria-label="Dismiss error banner"
-              className="p-0.5 text-danger hover:opacity-75"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {noticeBanner && !errorBanner && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="flex items-center justify-between gap-2 border-b border-verify-border bg-verify-bg px-4 py-1.5 text-xs text-verify sm:px-6"
-        >
-          <div className="flex items-center gap-2 font-medium">
-            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{noticeBanner}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setNoticeBanner(null)}
-            aria-label="Dismiss notification"
-            className="p-0.5 text-verify hover:opacity-75"
+      {/* Global Error / Notice Rail (spring slide-down) */}
+      <AnimatePresence initial={false}>
+        {errorBanner && (
+          <motion.div
+            key="global-error-banner"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.24, ease: QCLAY_EASE }}
+            role="alert"
+            className="overflow-hidden border-b border-danger-border bg-danger-bg text-xs text-danger"
           >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
-        </div>
-      )}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{errorBanner}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.94 }}
+                  transition={UXD_SPRING_SNAPPY}
+                  onClick={() => void hydrateAll()}
+                  className="inline-flex items-center gap-1 rounded-full border border-danger bg-panel px-2.5 py-0.5 font-medium text-danger transition-colors hover:bg-danger hover:text-white"
+                >
+                  <RefreshCw className="h-3 w-3" aria-hidden="true" />
+                  Retry
+                </motion.button>
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.88 }}
+                  transition={UXD_SPRING_SNAPPY}
+                  onClick={() => setErrorBanner(null)}
+                  aria-label="Dismiss error banner"
+                  className="p-0.5 text-danger hover:opacity-75"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </motion.button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {noticeBanner && !errorBanner && (
+          <motion.div
+            key="global-notice-banner"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.24, ease: QCLAY_EASE }}
+            role="status"
+            aria-live="polite"
+            className="overflow-hidden border-b border-verify-border bg-verify-bg text-xs text-verify"
+          >
+            <div className="flex items-center justify-between gap-2 px-4 py-1.5 sm:px-6">
+              <div className="flex items-center gap-2 font-medium">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{noticeBanner}</span>
+              </div>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.88 }}
+                transition={UXD_SPRING_SNAPPY}
+                onClick={() => setNoticeBanner(null)}
+                aria-label="Dismiss notification"
+                className="p-0.5 text-verify hover:opacity-75"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </motion.button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ROUTE 1: OVERVIEW + LIVE ABOVE-THE-FOLD ZERO-AI SANDBOX */}
       {activeView === 'overview' && (
-        <main id="main-content" className="flex-1">
+        <motion.main
+          key="route-overview"
+          id="main-content"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.26, ease: QCLAY_EASE }}
+          className="flex-1"
+        >
           <EditorialOverview
             providerConfigured={providerConfigured}
             state={state}
@@ -842,16 +893,24 @@ export function App() {
             onNotice={setNoticeBanner}
             onError={showError}
           />
-        </main>
+        </motion.main>
       )}
 
       {/* ROUTE 2: DIRECT OPS (ZERO-AI CORE) */}
       {activeView === 'direct-ops' && (
-        <main id="main-content" className="min-h-0 flex-1 overflow-y-auto bg-canvas ops-scroll">
+        <motion.main
+          key="route-direct-ops"
+          id="main-content"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.34, ease: QCLAY_EASE }}
+          className="min-h-0 flex-1 overflow-y-auto bg-canvas ops-scroll"
+        >
           <div className="mx-auto max-w-[1240px] px-4 py-6 sm:px-6 lg:px-8">
             <DirectOpsPanel
               state={state}
               initialOrderId={directOpsOrderId}
+              resetVersion={resetVersion}
               standalone
               onStateUpdated={setState}
               onEnsureChaosMode={handleEnsureChaosMode}
@@ -860,42 +919,48 @@ export function App() {
               onError={showError}
             />
           </div>
-        </main>
+        </motion.main>
       )}
 
       {/* ROUTE 3: AI STUDIO (SPLIT WORKSTATION WITH 2 FOCUSED INSPECTOR TABS) */}
       {activeView === 'studio' && (
         <>
           <div className="flex border-b border-rule bg-inset p-1.5 lg:hidden">
-            <button
-              type="button"
-              aria-pressed={mobilePane === 'console'}
-              onClick={() => setMobilePane('console')}
-              className={`min-h-[44px] flex-1 rounded-xl py-2 text-xs font-semibold ${
-                mobilePane === 'console'
-                  ? 'bg-panel text-ink shadow-2xs ring-1 ring-rule'
-                  : 'text-ink-muted'
-              }`}
-            >
-              Support Console
-            </button>
-            <button
-              type="button"
-              aria-pressed={mobilePane === 'inspector'}
-              onClick={() => setMobilePane('inspector')}
-              className={`min-h-[44px] flex-1 rounded-xl py-2 text-xs font-semibold ${
-                mobilePane === 'inspector'
-                  ? 'bg-panel text-ink shadow-2xs ring-1 ring-rule'
-                  : 'text-ink-muted'
-              }`}
-            >
-              Ledger &amp; Traces
-            </button>
+            {(['console', 'inspector'] as const).map((pane) => {
+              const active = mobilePane === pane;
+              return (
+                <button
+                  key={pane}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setMobilePane(pane)}
+                  className={`relative min-h-[44px] flex-1 rounded-xl py-2 text-xs font-semibold transition-colors ${
+                    active ? 'text-ink' : 'text-ink-muted'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="studio-mobile-pane"
+                      transition={UXD_SPRING}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-xl bg-panel shadow-2xs ring-1 ring-rule"
+                    />
+                  )}
+                  <span className="relative z-10">
+                    {pane === 'console' ? 'Support Console' : 'Ledger & Traces'}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          <main
+          <motion.main
+            key="route-studio"
             ref={studioContainerRef}
             id="main-content"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.32, ease: QCLAY_EASE }}
             className={`flex min-h-0 flex-1 flex-col bg-canvas p-2 sm:p-3 lg:flex-row lg:overflow-hidden ${
               resizingSplit ? 'select-none' : ''
             }`}
@@ -974,44 +1039,52 @@ export function App() {
                 mobilePane === 'inspector' ? 'flex' : 'hidden lg:flex'
               }`}
             >
-              {/* Clean lightweight segmented tab bar (keeps single LiquidGlassNav in header) */}
+              {/* Tactile segmented tab bar with sliding spring indicator */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-panel px-4 py-2">
                 <div
                   className="inline-flex items-center gap-1 rounded-full border border-rule bg-inset p-0.5"
                   role="tablist"
                   aria-label="Inspector views"
                 >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={rightTab === 'ledger'}
-                    onClick={() => setRightTab('ledger')}
-                    className={`ops-transition inline-flex min-h-[30px] items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${
-                      rightTab === 'ledger'
-                        ? 'bg-panel text-ink shadow-2xs ring-1 ring-rule'
-                        : 'text-ink-secondary hover:text-ink'
-                    }`}
-                  >
-                    <Database className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Ledger DB</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={rightTab === 'traces'}
-                    onClick={() => setRightTab('traces')}
-                    className={`ops-transition inline-flex min-h-[30px] items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${
-                      rightTab === 'traces'
-                        ? 'bg-panel text-ink shadow-2xs ring-1 ring-rule'
-                        : 'text-ink-secondary hover:text-ink'
-                    }`}
-                  >
-                    <Activity className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Traces</span>
-                    <span className="rounded-full border border-rule bg-canvas px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-ink-muted">
-                      {traces.length}
-                    </span>
-                  </button>
+                  {(
+                    [
+                      { id: 'ledger' as const, label: 'Ledger DB', icon: Database },
+                      { id: 'traces' as const, label: 'Traces', icon: Activity, count: traces.length },
+                    ] as const
+                  ).map((tab) => {
+                    const active = rightTab === tab.id;
+                    const Icon = tab.icon;
+                    return (
+                      <motion.button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        whileTap={{ scale: 0.96 }}
+                        transition={UXD_SPRING_SNAPPY}
+                        onClick={() => setRightTab(tab.id)}
+                        className={`relative inline-flex min-h-[30px] items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                          active ? 'text-ink' : 'text-ink-secondary hover:text-ink'
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="studio-inspector-tab"
+                            transition={UXD_SPRING}
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-full bg-panel shadow-2xs ring-1 ring-rule"
+                          />
+                        )}
+                        <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                        <span className="relative z-10">{tab.label}</span>
+                        {'count' in tab && (
+                          <span className="relative z-10 rounded-full border border-rule bg-canvas px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-ink-muted">
+                            {tab.count}
+                          </span>
+                        )}
+                      </motion.button>
+                    );
+                  })}
                 </div>
 
                 <div className="hidden items-center gap-2 lg:flex">
@@ -1021,15 +1094,18 @@ export function App() {
                   >
                     ws:{workspaceId.slice(0, 8)}
                   </span>
-                  <button
+                  <motion.button
                     type="button"
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.95 }}
+                    transition={UXD_SPRING_SNAPPY}
                     onClick={handleToggleInspectorFocus}
                     aria-label={
                       inspectorFocused
                         ? 'Restore split console view'
                         : 'Expand inspector to full width'
                     }
-                    className="ops-transition inline-flex items-center gap-1 rounded-full border border-rule-strong bg-panel px-3 py-1 text-xs font-medium text-ink hover:bg-inset"
+                    className="inline-flex items-center gap-1 rounded-full border border-rule-strong bg-panel px-3 py-1 text-xs font-medium text-ink transition-colors hover:bg-inset"
                   >
                     {inspectorFocused ? (
                       <>
@@ -1042,7 +1118,7 @@ export function App() {
                         <span>Focus</span>
                       </>
                     )}
-                  </button>
+                  </motion.button>
                 </div>
               </div>
 
@@ -1076,13 +1152,20 @@ export function App() {
                 )}
               </div>
             </section>
-          </main>
+          </motion.main>
         </>
       )}
 
       {/* ROUTE 4: UNIFIED FULL-WIDTH LEDGER & TRACES */}
       {activeView === 'ledger' && (
-        <main id="main-content" className="flex min-h-0 flex-1 flex-col overflow-hidden bg-canvas">
+        <motion.main
+          key="route-ledger"
+          id="main-content"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.32, ease: QCLAY_EASE }}
+          className="flex min-h-0 flex-1 flex-col overflow-hidden bg-canvas"
+        >
           <div className="mx-auto flex min-h-0 w-full max-w-[1440px] flex-1 flex-col p-3 sm:p-5">
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-rule bg-panel shadow-[0_12px_36px_-22px_rgba(16,17,20,0.18)]">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-panel px-4 py-2">
@@ -1091,37 +1174,50 @@ export function App() {
                   role="tablist"
                   aria-label="Ledger and traces view"
                 >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={ledgerRouteTab === 'ledger'}
-                    onClick={() => navigate('ledger', 'ledger')}
-                    className={`ops-transition inline-flex min-h-[30px] items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${
-                      ledgerRouteTab === 'ledger'
-                        ? 'bg-panel text-ink shadow-2xs ring-1 ring-rule'
-                        : 'text-ink-secondary hover:text-ink'
-                    }`}
-                  >
-                    <Database className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Live Ledger DB</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={ledgerRouteTab === 'traces'}
-                    onClick={() => navigate('ledger', 'traces')}
-                    className={`ops-transition inline-flex min-h-[30px] items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${
-                      ledgerRouteTab === 'traces'
-                        ? 'bg-panel text-ink shadow-2xs ring-1 ring-rule'
-                        : 'text-ink-secondary hover:text-ink'
-                    }`}
-                  >
-                    <Activity className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Trace Waterfall</span>
-                    <span className="rounded-full border border-rule bg-canvas px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-ink-muted">
-                      {traces.length}
-                    </span>
-                  </button>
+                  {(
+                    [
+                      { id: 'ledger' as const, label: 'Live Ledger DB', icon: Database },
+                      {
+                        id: 'traces' as const,
+                        label: 'Trace Waterfall',
+                        icon: Activity,
+                        count: traces.length,
+                      },
+                    ] as const
+                  ).map((tab) => {
+                    const active = ledgerRouteTab === tab.id;
+                    const Icon = tab.icon;
+                    return (
+                      <motion.button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        whileTap={{ scale: 0.96 }}
+                        transition={UXD_SPRING_SNAPPY}
+                        onClick={() => navigate('ledger', tab.id)}
+                        className={`relative inline-flex min-h-[30px] items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                          active ? 'text-ink' : 'text-ink-secondary hover:text-ink'
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="ledger-route-tab"
+                            transition={UXD_SPRING}
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-full bg-panel shadow-2xs ring-1 ring-rule"
+                          />
+                        )}
+                        <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                        <span className="relative z-10">{tab.label}</span>
+                        {'count' in tab && (
+                          <span className="relative z-10 rounded-full border border-rule bg-canvas px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-ink-muted">
+                            {tab.count}
+                          </span>
+                        )}
+                      </motion.button>
+                    );
+                  })}
                 </div>
 
                 <span
@@ -1163,7 +1259,7 @@ export function App() {
               </div>
             </div>
           </div>
-        </main>
+        </motion.main>
       )}
 
       {/* Command Palette (⌘K / Ctrl+K) */}
@@ -1189,6 +1285,7 @@ export function App() {
       <ProposalApprovalModal
         proposal={liveModalProposal}
         citations={modalProposal?.citations}
+        escapeDisabled={Boolean(activeCitation || paletteOpen || proofModalOpen)}
         result={
           liveModalProposal
             ? approvalResultsByProposalId[liveModalProposal.proposal_id] ?? null
@@ -1223,7 +1320,9 @@ export function App() {
         onRerun={() => void handleRunProofs()}
         onClose={() => setProofModalOpen(false)}
       />
-    </div>
+        </div>
+      </SmoothScrollProvider>
+    </MotionConfig>
   );
 }
 

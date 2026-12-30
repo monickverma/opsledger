@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>OpsLedger — Architecture &amp; Implementation Plan (v2 · Shipped)</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --teal-dark: #0F3D46;
+    --teal-mid: #165963;
+    --teal-tint: #DFF3EC;
+    --teal-border: #89C8B6;
+    --terra: #A8541A;
+    --cream-bg: #FBF3EA;
+    --cream-border: #E5B993;
+    --slate-bg: #F4F6F7;
+    --slate-border: #D9E0E4;
+    --ink: #17272C;
+    --ink-muted: #4A5B61;
+    --row-alt: #F7F9FA;
+    --rule: #CBD6DA;
+    --sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    --mono: 'Cascadia Code', 'Consolas', 'SFMono-Regular', Menlo, monospace;
+  }
+
+  html, body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background: #FFFFFF;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    position: relative;
+    width: 210mm;
+    height: 297mm;
+    padding: 13mm 16mm 15mm 16mm;
+    background: #FFFFFF;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    display: flex;
+    flex-direction: column;
+  }
+  .page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  /* Running Header */
+  .hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 3.5mm;
+    border-bottom: 0.7pt solid var(--teal-dark);
+    margin-bottom: 6mm;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.2mm;
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: var(--teal-dark);
+    letter-spacing: -0.01em;
+  }
+  .brand-mark {
+    width: 14px;
+    height: 14px;
+    display: inline-block;
+  }
+  .sec-tag {
+    font-family: var(--mono);
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+  .sec-tag .num {
+    color: var(--terra);
+    margin-right: 4px;
+  }
+
+  /* Running Footer */
+  .ftr {
+    margin-top: auto;
+    padding-top: 3mm;
+    border-top: 0.6pt solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 7.2pt;
+    letter-spacing: 0.07em;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+  .ftr .pg {
+    color: var(--teal-dark);
+    font-weight: 700;
+  }
+
+  /* Typography */
+  h1 {
+    font-size: 24pt;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--teal-dark);
+    line-height: 1.1;
+    margin-bottom: 3.2mm;
+  }
+  h1.hero {
+    font-size: 29pt;
+    margin-bottom: 3mm;
+  }
+  .lead {
+    font-size: 10.6pt;
+    line-height: 1.48;
+    color: var(--ink);
+    margin-bottom: 5.5mm;
+  }
+  .lead strong { color: var(--teal-dark); }
+  .lead a {
+    color: var(--teal-mid);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-weight: 600;
+  }
+
+  h2 {
+    font-size: 11.8pt;
+    font-weight: 800;
+    color: var(--teal-dark);
+    letter-spacing: -0.01em;
+    margin-top: 5mm;
+    margin-bottom: 2.6mm;
+  }
+  h2.tight-top { margin-top: 3.5mm; }
+
+  p {
+    font-size: 9.2pt;
+    line-height: 1.48;
+    color: var(--ink);
+    margin-bottom: 2.8mm;
+  }
+  p.compact { margin-bottom: 2.1mm; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 8.1pt;
+    background: #EFF3F5;
+    color: var(--teal-dark);
+    padding: 0.5px 3.5px;
+    border-radius: 2.5px;
+  }
+
+  /* Diagram Container */
+  .diagram-box {
+    background: var(--slate-bg);
+    border: 0.8pt solid #E3EAEE;
+    border-radius: 8px;
+    padding: 4.5mm 4mm;
+    margin-bottom: 5mm;
+  }
+  .diagram-box svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Callout Box (Terracotta Left Accent) */
+  .callout {
+    background: var(--cream-bg);
+    border-left: 2.6pt solid var(--terra);
+    padding: 3.4mm 4.4mm;
+    margin: 3.8mm 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .callout p {
+    margin: 0;
+    font-size: 9pt;
+    line-height: 1.46;
+  }
+  .callout .c-title {
+    color: var(--terra);
+    font-weight: 800;
+  }
+
+  .callout-mint {
+    background: #ECF7F3;
+    border-left: 2.6pt solid var(--teal-mid);
+    padding: 3.4mm 4.4mm;
+    margin: 3.8mm 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .callout-mint p {
+    margin: 0;
+    font-size: 8.9pt;
+    line-height: 1.46;
+  }
+  .callout-mint .c-title {
+    color: var(--teal-dark);
+    font-weight: 800;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5mm 0 4.5mm 0;
+    font-size: 8.7pt;
+    line-height: 1.42;
+  }
+  thead th {
+    background: var(--teal-dark);
+    color: #FFFFFF;
+    text-align: left;
+    font-weight: 700;
+    font-size: 8.2pt;
+    padding: 2.4mm 3.2mm;
+    letter-spacing: 0.01em;
+  }
+  thead th code {
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+  }
+  .page.dense table {
+    font-size: 8.2pt;
+    line-height: 1.36;
+    margin: 1mm 0 3.2mm 0;
+  }
+  .page.dense tbody td {
+    padding: 1.75mm 2.8mm;
+  }
+  .page.dense thead th {
+    padding: 1.95mm 2.8mm;
+  }
+  .page.dense h2 {
+    margin-top: 3.3mm;
+    margin-bottom: 1.8mm;
+  }
+  .page.dense p,
+  .page.dense ol.num-list li {
+    font-size: 8.5pt;
+    line-height: 1.4;
+    margin-bottom: 1.75mm;
+  }
+  .page.dense .callout {
+    padding: 2.5mm 3.6mm;
+    margin: 2.5mm 0;
+  }
+  .page.dense .callout p {
+    font-size: 8.3pt;
+    line-height: 1.38;
+    margin: 0;
+  }
+  .page.dense .lead {
+    font-size: 9.8pt;
+    margin-bottom: 3.6mm;
+  }
+  .page.dense h1 {
+    font-size: 22.5pt;
+    margin-bottom: 2.4mm;
+  }
+  tbody td {
+    padding: 2.4mm 3.2mm;
+    border-bottom: 0.6pt solid #DEE6EA;
+    vertical-align: top;
+  }
+  tbody tr:nth-child(even) td {
+    background: var(--row-alt);
+  }
+  td.col-key {
+    font-weight: 700;
+    color: var(--teal-dark);
+    width: 27%;
+  }
+  td.col-key-wide {
+    font-weight: 700;
+    color: var(--teal-dark);
+    width: 31%;
+  }
+  td.col-mono {
+    font-family: var(--mono);
+    font-size: 7.9pt;
+    font-weight: 700;
+    color: var(--teal-dark);
+    width: 34%;
+  }
+
+  /* Numbered & Bulleted Lists */
+  ol.num-list {
+    list-style: none;
+    counter-reset: item;
+    margin: 1.5mm 0 3.5mm 0;
+  }
+  ol.num-list li {
+    counter-increment: item;
+    position: relative;
+    padding-left: 5.5mm;
+    font-size: 9pt;
+    line-height: 1.46;
+    margin-bottom: 2.3mm;
+  }
+  ol.num-list li::before {
+    content: counter(item) ".";
+    position: absolute;
+    left: 0;
+    font-weight: 800;
+    color: var(--teal-dark);
+  }
+  ol.num-list li strong { color: var(--teal-dark); }
+
+  ul.dot-list {
+    list-style: none;
+    margin: 1.5mm 0 3.5mm 0;
+  }
+  ul.dot-list li {
+    position: relative;
+    padding-left: 4.5mm;
+    font-size: 9pt;
+    line-height: 1.46;
+    margin-bottom: 2.4mm;
+  }
+  ul.dot-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0.6mm;
+    color: var(--teal-dark);
+    font-weight: 800;
+  }
+  ul.dot-list li strong { color: var(--teal-dark); }
+
+  /* Page 9 Milestones */
+  .milestone {
+    padding: 3.1mm 0;
+    border-bottom: 0.6pt solid #D9E2E6;
+  }
+  .milestone:last-of-type { border-bottom: none; }
+  .ms-head {
+    display: flex;
+    align-items: baseline;
+    gap: 2.5mm;
+    margin-bottom: 1.2mm;
+  }
+  .ms-num {
+    font-family: var(--mono);
+    font-size: 9.5pt;
+    font-weight: 800;
+    color: var(--terra);
+  }
+  .ms-title {
+    font-size: 10.6pt;
+    font-weight: 800;
+    color: var(--teal-dark);
+  }
+  .ms-body {
+    font-size: 8.8pt;
+    line-height: 1.44;
+    margin-bottom: 1.2mm;
+  }
+  .ms-exit {
+    font-size: 8.5pt;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .ms-exit strong { color: var(--teal-mid); }
+
+  .metrics-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.5mm;
+    margin: 2mm 0 4mm 0;
+  }
+  .metric-card {
+    background: var(--slate-bg);
+    border: 0.7pt solid var(--slate-border);
+    border-radius: 5px;
+    padding: 2.4mm 2.8mm;
+  }
+  .metric-val {
+    font-family: var(--mono);
+    font-size: 11.5pt;
+    font-weight: 800;
+    color: var(--teal-dark);
+    line-height: 1.15;
+  }
+  .metric-lbl {
+    font-size: 7.5pt;
+    color: var(--ink-muted);
+    margin-top: 0.8mm;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 01: SYSTEM DESIGN ==================== -->
+<section class="page">
+  <div class="hdr">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="3" width="20" height="4" rx="1" fill="#0F3D46"/>
+        <rect x="2" y="10" width="14" height="4" rx="1" fill="#165963"/>
+        <rect x="2" y="17" width="20" height="4" rx="1" fill="#0F3D46"/>
+      </svg>
+      OpsLedger
+    </div>
+    <div class="sec-tag"><span class="num">01</span>SYSTEM DESIGN</div>
+  </div>
+
+  <h1 class="hero">OpsLedger</h1>
+  <p class="lead">
+    A <strong>Zero-AI-first, zero-trust financial support &amp; refund platform</strong> that evaluates policy conflicts in single-digit milliseconds, fences human approval, and recovers cleanly when a carrier or payment response disappears. Built clean-room in <strong>FastAPI, PydanticAI, SQLAlchemy 2.0</strong>, and <strong>React 19</strong> — live at <a href="https://opsledger-36zi.onrender.com">opsledger-36zi.onrender.com</a> (<code>commit b5c830a</code>).
+  </p>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 680 318" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', Arial, sans-serif">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6F8288"/>
+        </marker>
+      </defs>
+
+      <!-- Row 1: React Desk <-> FastAPI -->
+      <rect x="14" y="14" width="268" height="46" rx="7" fill="#FFFFFF" stroke="#BFCBD0" stroke-width="1.2"/>
+      <text x="148" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F3D46">React 19 4-Route Console</text>
+      <text x="148" y="49" text-anchor="middle" font-size="9.5" fill="#52656B">Overview · Direct Ops · AI Studio · Ledger &amp; Traces</text>
+
+      <line x1="285" y1="37" x2="395" y2="37" stroke="#6F8288" stroke-width="1.3" marker-start="url(#arr)" marker-end="url(#arr)"/>
+      <text x="340" y="30" text-anchor="middle" font-size="8.5" font-weight="700" fill="#52656B" letter-spacing="0.5">HTTPS · COOKIE / WS-ID</text>
+
+      <rect x="398" y="14" width="268" height="46" rx="7" fill="#FFFFFF" stroke="#BFCBD0" stroke-width="1.2"/>
+      <text x="532" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F3D46">FastAPI Service (20 /api/* + /metrics)</text>
+      <text x="532" y="49" text-anchor="middle" font-size="9.5" fill="#52656B">HMAC Session · CSRF · IETF Idempotency-Key</text>
+
+      <!-- Branch arrows from FastAPI -->
+      <path d="M 480 60 L 480 76 L 178 76 L 178 92" fill="none" stroke="#6F8288" stroke-width="1.3" marker-end="url(#arr)"/>
+      <rect x="145" y="70" width="66" height="14" rx="3" fill="#F4F6F7"/>
+      <text x="178" y="80" text-anchor="middle" font-size="8" font-weight="800" fill="#165963">AI STUDIO CHAT</text>
+
+      <path d="M 565 60 L 565 92" fill="none" stroke="#6F8288" stroke-width="1.3" marker-end="url(#arr)"/>
+      <rect x="498" y="70" width="134" height="14" rx="3" fill="#F4F6F7"/>
+      <text x="565" y="80" text-anchor="middle" font-size="8" font-weight="800" fill="#A8541A">DIRECT OPS / APPROVAL</text>
+
+      <!-- Row 2: AI Untrusted Path + Zero-AI Approval Transaction -->
+      <rect x="14" y="95" width="318" height="52" rx="7" fill="#DFF3EC" stroke="#89C8B6" stroke-width="1.2"/>
+      <text x="173" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#0F3D46">PydanticAI + Guard + Bitemporal RRF + CaMeL</text>
+      <text x="173" y="132" text-anchor="middle" font-size="9.2" fill="#2A5B56">3 typed tools (0 money params) · 4-check grounding gate</text>
+
+      <rect x="352" y="95" width="314" height="52" rx="7" fill="#FBF3EA" stroke="#E5B993" stroke-width="1.2"/>
+      <text x="509" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#9A4811">Pure Policy Engine &amp; Fenced Approval Tx</text>
+      <text x="509" y="132" text-anchor="middle" font-size="9.2" fill="#8A4B1F">~5ms Conflict Proof Tree · INV-1 reserve · sync or 202</text>
+
+      <!-- Arrows into System of Record -->
+      <line x1="173" y1="150" x2="173" y2="176" stroke="#6F8288" stroke-width="1.3" marker-start="url(#arr)" marker-end="url(#arr)"/>
+      <text x="182" y="167" font-size="8.8" fill="#52656B">Facts + fenced proposal</text>
+
+      <line x1="509" y1="147" x2="509" y2="176" stroke="#6F8288" stroke-width="1.3" marker-end="url(#arr)"/>
+      <text x="518" y="167" font-size="8.8" fill="#52656B">BEGIN IMMEDIATE + WAL</text>
+
+      <!-- Row 3: System of Record (Full Width Dark Teal) -->
+      <rect x="14" y="180" width="652" height="48" rx="7" fill="#0F3D46"/>
+      <text x="340" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">SQLite WAL (synchronous=FULL) / PostgreSQL — 21-Table System of Record</text>
+      <text x="340" y="216" text-anchor="middle" font-size="9.4" fill="#CBE2E6">Orders · Proposals · INV-1 Refunds · TigerBeetle Double-Entry · saga_steps WAL · saga_jobs · SHA-256 Audit · OTel Traces</text>
+
+      <!-- Arrow to Worker -->
+      <line x1="173" y1="231" x2="173" y2="257" stroke="#6F8288" stroke-width="1.3" marker-start="url(#arr)" marker-end="url(#arr)"/>
+      <text x="182" y="248" font-size="8.8" fill="#52656B">Lease job + fence_token + commit</text>
+
+      <!-- Row 4: Worker <-> Simulated Providers -->
+      <rect x="14" y="261" width="290" height="46" rx="7" fill="#FFFFFF" stroke="#BFCBD0" stroke-width="1.2"/>
+      <text x="159" y="281" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F3D46">3-Phase LIFO Saga &amp; Async Worker</text>
+      <text x="159" y="296" text-anchor="middle" font-size="9.3" fill="#52656B">Kleppmann fence_token · Full Jitter · Circuit Breaker</text>
+
+      <line x1="308" y1="284" x2="394" y2="284" stroke="#6F8288" stroke-width="1.3" marker-start="url(#arr)" marker-end="url(#arr)"/>
+      <text x="351" y="277" text-anchor="middle" font-size="8.5" font-weight="700" fill="#52656B">Idem Key + Token</text>
+
+      <rect x="398" y="261" width="268" height="46" rx="7" fill="#FFFFFF" stroke="#BFCBD0" stroke-width="1.2"/>
+      <text x="532" y="281" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F3D46">Simulated External Providers</text>
+      <text x="532" y="296" text-anchor="middle" font-size="9.3" fill="#52656B">Shipping (CarrierLedger) · PaymentGateway (ProviderLedger)</text>
+    </svg>
+  </div>
+
+  <h2 class="tight-top">One codebase, two runtime roles — Zero-AI core first</h2>
+  <p>
+    OpsLedger ships as a clean modular monolith. The FastAPI web role serves the 4-route React SPA and exposes a complete <strong>Zero-AI REST core</strong> (policy evaluation with Conflict Proof Trees, fenced proposals, escalation resolution, TigerBeetle double-entry reporting, and PDF-1.4 cryptographic audit receipts) that runs end-to-end with <strong>zero LLM API key</strong>. A supervised background worker (<code>app/execution/worker.py</code>) drains <code>saga_jobs</code> and reclaims expired leases inside the same single-container deployment, or scales out as a standalone worker process on PostgreSQL.
+  </p>
+
+  <div class="callout">
+    <p><span class="c-title">The rule that shapes the system.</span> An LLM chat turn can only explain policy and propose a fenced refund. It has zero amount, fee, tier, or approval parameters and never sees raw untrusted customer notes (CaMeL isolation). Only explicit human approval reserves the order, and only a reconciled provider receipt + balanced double-entry posting marks it settled.</p>
+  </div>
+
+  <p>
+    <strong>Scope &amp; verified baseline.</strong> One settled refund per order per isolated workspace (<code>INV-1</code>), 36 deterministic seeded orders (<code>ORD-1001..1030</code>, 3 Chaos orders, 3 Indirect Prompt Injection orders) under frozen clock <code>2026-12-30T12:00:00Z</code>, and zero real customer money. Verified at <strong>128/128 pytest</strong>, <strong>200/200 VOPR DST seeds</strong>, <strong>100/100 attacks blocked</strong>, <strong>94.3% live eval</strong>, and <strong>10/10 holdout</strong>.
+  </p>
+
+  <div class="ftr">
+    <span>OPSLEDGER · ARCHITECTURE &amp; IMPLEMENTATION PLAN (COMMIT B5C830A)</span>
+    <span class="pg">01 / 09</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 02: CLEAN-ROOM ARCHITECTURE ==================== -->
+<section class="page">
+  <div class="hdr">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="3" width="20" height="4" rx="1" fill="#0F3D46"/>
+        <rect x="2" y="10" width="14" height="4" rx="1" fill="#165963"/>
+        <rect x="2" y="17" width="20" height="4" rx="1" fill="#0F3D46"/>
+      </svg>
+      OpsLedger
+    </div>
+    <div class="sec-tag"><span class="num">02</span>ARCHITECTURAL FOUNDATION</div>
+  </div>
+
+  <h1>Clean-room monolith, zero legacy drag</h1>
+  <p class="lead">
+    Rather than forking an existing 239-file template (such as TicketPilot + LangGraph), OpsLedger was built clean-room into <strong>~40 focused, interview-explainable Python &amp; TypeScript modules</strong> while adopting the five strongest distributed-systems patterns: async worker separation, carrier <code>UNKNOWN</code> hold, signed workspace cookies + IETF idempotency receipts, frozen Chaos snapshots, and compound-race verification.
+  </p>
+
+  <h2>Core modules and explicit ownership boundaries</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Subsystems in <code>app/</code> &amp; <code>frontend/</code></th>
+        <th>Design responsibility &amp; guarantee</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="col-key">API &amp; Zero-AI Core<br><code>app/api/routes.py</code></td>
+        <td>Exposes 20 typed <code>/api/*</code> routes + Prometheus <code>/metrics</code>. Enforces HMAC-signed <code>HttpOnly</code> workspace cookies, CSRF origin validation, IETF <code>Idempotency-Key</code> replay/409 receipts, and live <code>eval_latency_ms</code> telemetry.</td>
+      </tr>
+      <tr>
+        <td class="col-key">Policy, RAG &amp; Guardrails<br><code>app/policy/</code> · <code>rag/</code> · <code>security/</code></td>
+        <td>Pure integer-cent policy engine with Conflict Proof Trees + <code>KB_POLICY_DIGEST</code> hash; Bitemporal FastEmbed ONNX + BM25 RRF; 5-rule Explaining Guardrail Kernel; CaMeL tool isolation; 4-check Grounding Gate.</td>
+      </tr>
+      <tr>
+        <td class="col-key">Fenced Saga &amp; Double-Entry<br><code>app/execution/</code> · <code>db/</code></td>
+        <td>3-phase LIFO saga with persistent <code>saga_steps</code> WAL, Kleppmann monotonic <code>fence_token</code>, TigerBeetle two-phase postings (<code>pending → posted | voided</code>), SHA-256 hash chain, and zero-dependency PDF-1.4 receipt generator.</td>
+      </tr>
+      <tr>
+        <td class="col-key">4-Route Editorial Console<br><code>frontend/src/</code></td>
+        <td>React 19 + TypeScript + Tailwind v4 SPA (<code>136.9 kB</code> gz total transfer). Unifies Overview Zero-AI Sandbox, Direct Ops Core, AI Studio with real <code>trace.spans</code> pills, and Live Ledger + 100-row CSV Proof Suite.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Four zero-trust invariants enforced in code, not prompts</h2>
+  <ol class="num-list">
+    <li><strong>Who decides the money.</strong> The LLM never computes amounts, fees, or waivers. Every cent is calculated exclusively by <code>app/policy/engine.py</code> using integer USD cents and integer basis-point arithmetic over DB-authoritative <code>OrderFacts</code>.</li>
+    <li><strong>What counts as a duplicate.</strong> Structural uniqueness is enforced at three layers: IETF HTTP request receipts (<code>http_idempotency_keys</code>), DB partial unique index <code>uq_refunds_one_settled_per_order</code> (<code>INV-1</code>), and idempotent provider keys inside <code>provider_ledger</code>.</li>
+    <li><strong>Who performs the write.</strong> Chat tools only create fenced <code>PENDING_APPROVAL</code> rows. Financial settlement happens strictly out-of-band via <code>execute_approved_proposal()</code> or the supervised <code>saga_jobs</code> worker — never inside the LLM loop.</li>
+    <li><strong>Who can read untrusted text.</strong> Raw <code>customer_notes</code> prose is withheld from the privileged LLM via CaMeL structural isolation (<code>notes_ref_id</code> + scan flags only), while human operators inspect raw notes safely in the Ledger UI.</li>
+  </ol>
+
+  <div class="callout">
+    <p><span class="c-title">Keep the runtime footprint minimal.</span> Single Dockerfile (<code>render.yaml</code>) serving FastAPI + compiled Vite SPA from one origin. Default SQLite WAL (<code>synchronous=FULL</code>) gives instant per-visitor sandboxes with zero external Redis, Celery, or LangGraph broker required — and switches seamlessly to PostgreSQL via <code>DATABASE_URL</code> (<code>SELECT ... FOR UPDATE</code> + <code>SKIP LOCKED</code>).</p>
+  </div>
+
+  <div class="ftr">
+    <span>OPSLEDGER · ARCHITECTURE &amp; IMPLEMENTATION PLAN (COMMIT B5C830A)</span>
+    <span class="pg">02 / 09</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 03: PRODUCT AND API ==================== -->
+<section class="page dense">
+  <div class="hdr">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="3" width="20" height="4" rx="1" fill="#0F3D46"/>
+        <rect x="2" y="10" width="14" height="4" rx="1" fill="#165963"/>
+        <rect x="2" y="17" width="20" height="4" rx="1" fill="#0F3D46"/>
+      </svg>
+      OpsLedger
+    </div>
+    <div class="sec-tag"><span class="num">03</span>PRODUCT AND API</div>
+  </div>
+
+  <h1>Four routes, Zero-AI first</h1>
+  <p class="lead">
+    Every workflow answers three operator questions immediately: <strong>Which rule won? What changes if I approve? What actually settled in the database?</strong> Every core financial operation works in under 10 ms without an LLM API key.
+  </p>
+
+  <h2>The operator console (4 streamlined SPA routes)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Route / Surface</th>
+        <th>Live capabilities &amp; telemetry</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="col-key"><code>/</code> Overview</td>
+        <td>Above-the-fold live Zero-AI policy sandbox, real <code>eval_latency_ms</code> measurement, architectural guarantees, and quick links into Direct Ops, AI Studio, and the 100-Attack Proof Modal.</td>
+      </tr>
+      <tr>
+        <td class="col-key"><code>/direct-ops</code> Direct Ops</td>
+        <td>100% Zero-AI operations console with 6 one-click presets, interactive Conflict Resolution Proof Tree, fenced proposal creation, sync/async approval, double-click race tester, and escalation resolver.</td>
+      </tr>
+      <tr>
+        <td class="col-key"><code>/studio</code> AI Studio</td>
+        <td>Zero-AI-aware split workstation for multi-turn chat, clickable inline <code>[doc §X.Y]</code> citation popovers, live CaMeL/Guardrail banners, real <code>trace.spans</code> pills, and Chaos Mode toggle.</td>
+      </tr>
+      <tr>
+        <td class="col-key"><code>/ledger</code> &amp; <code>/traces</code></td>
+        <td>Read-only orders, shipments, settled refunds, TigerBeetle double-entry account balances (<code>∑Dr == ∑Cr</code>), SHA-256 tamper demo + PDF-1.4 export, and unified W3C OTel trace waterfall (including <code>kind="saga"</code>).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>From conversation or direct ticket to one fenced decision</h2>
+  <p>
+    <strong>Multi-turn fencing.</strong> In AI Studio, Turn 1 asks for a return → agent asks for the order ID. Turn 2 supplies <code>ORD-1002</code> → <code>eligibility_engine</code> evaluates trusted facts and <code>refund_executor</code> creates a fenced <code>PENDING_APPROVAL</code> proposal bound to <code>session_revision</code>, <code>order.state_version</code>, and <code>POLICY_HASH</code>. Turn 3 switches to <code>ORD-1003</code> → bumps <code>session_revision</code> and supersedes the stale proposal; any old browser tab trying to confirm is rejected with <code>status: "rejected"</code> (<code>STALE_SESSION_REVISION</code>).
+  </p>
+
+  <h2>Shipped HTTP contract (<code>app/api/routes.py</code>)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Route</th>
+        <th>Behavior &amp; idempotency guarantee</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="col-mono">POST /api/decisions/evaluate</td>
+        <td>Zero-AI deterministic policy evaluation; returns <code>DecisionProof</code>, <code>conflict_resolutions</code>, exact cent math, <code>POLICY_HASH</code>, and measured <code>eval_latency_ms</code>.</td>
+      </tr>
+      <tr>
+        <td class="col-mono">POST /api/proposals<br>POST /api/escalations/{id}/resolve</td>
+        <td>Supports IETF <code>Idempotency-Key</code> with <code>Idempotent-Replayed: true</code> on identical retry and HTTP <code>409</code> on payload mismatch.</td>
+      </tr>
+      <tr>
+        <td class="col-mono">POST /api/approvals/{id}/confirm<br>POST /api/approvals/{id}/reject</td>
+        <td>Executes fenced 3-phase saga synchronously or returns HTTP <code>202 Accepted</code> + <code>job_id</code> (<code>?async=true</code>) with frozen Chaos Mode. Returns <code>status: "rejected"</code> on stale revision/version/TTL and HTTP <code>409</code> on payload mismatch.</td>
+      </tr>
+      <tr>
+        <td class="col-mono">POST /api/chat</td>
+        <td>Runs Layer-1 Guard → Bitemporal RRF → PydanticAI (max 6 req / 8 tools) → 4-Check Grounding Gate. Returns clean HTTP <code>503</code> if no LLM key is set (zero mocked replies).</td>
+      </tr>
+      <tr>
+        <td class="col-mono">GET /api/state · /ledger/accounts<br>GET /api/traces · /audit/report.pdf</td>
+        <td>Returns live workspace snapshot, TigerBeetle conservation report, W3C OTel waterfall spans, downloadable <code>%PDF-1.4</code> audit receipt, and <code>POST /api/proofs/run</code> (100/100 rows).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="ftr">
+    <span>OPSLEDGER · ARCHITECTURE &amp; IMPLEMENTATION PLAN (COMMIT B5C830A)</span>
+    <span class="pg">03 / 09</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 04: REASONING AND EVIDENCE ==================== -->
+<section class="page dense">
+  <div class="hdr">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="3" width="20" height="4" rx="1" fill="#0F3D46"/>
+        <rect x="2" y="10" width="14" height="4" rx="1" fill="#165963"/>
+        <rect x="2" y="17" width="20" height="4" rx="1" fill="#0F3D46"/>
+      </svg>
+      OpsLedger
+    </div>
+    <div class="sec-tag"><span class="num">04</span>REASONING AND EVIDENCE</div>
+  </div>
+
+  <h1>Make every decision explainable</h1>
+  <p class="lead">
+    The LLM extracts intent and drafts clear explanations, while pure Python code selects winning clauses, computes cent-exact refunds, and verifies every sentence before display.
+  </p>
+
+  <h2>One versioned 10-document policy corpus (29 <code>§X.Y</code> clauses)</h2>
+  <p>
+    Ten YAML-frontmattered policy docs (<code>kb/policies/01..10</code>) cover refunds, account tiers, shipping/SLA, warranty/defects, regional statutory rights, fraud/escalation, bundles, transit damage, gift cards/store credit, and the dated Q4 Holiday Addendum (<code>effective_date: 2026-11-01</code>, <code>effective_until: 2026-12-31</code>). <code>POLICY_HASH</code> hashes both <code>_CANONICAL_POLICY_SPEC</code> and the SHA-256 of every file in <code>kb/policies/*.md</code> so any KB edit immediately invalidates stale proposals.
+  </p>
+
+  <ol class="num-list">
+    <li><strong>Bitemporal Hybrid RRF Retrieval (<code>app/rag/retriever.py</code>).</strong> Combines FastEmbed ONNX dense vectors (<code>BAAI/bge-small-en-v1.5</code>) with BM25 via Reciprocal Rank Fusion and auto-attaches superseding addenda. Single-order turns pass <code>as_of_date = order.ordered_at[:10]</code>, eliminating RAG vs. Policy Engine split-brain on October orders. Achieves <strong>100% Recall@3</strong>, <strong>100% Conflict-Pair Recall@3</strong>, and <strong>100% Abstention Accuracy</strong>.</li>
+    <li><strong>Deterministic Conflict Proof Trees (<code>app/policy/engine.py</code>).</strong> Evaluates trusted <code>OrderFacts</code> in ~5 ms with zero LLM calls, emitting an explicit <code>DecisionProof</code> (<code>winning_rule</code> + <code>conflict_resolutions</code>) showing why statutory EU 14-day cooling-off overrides <code>final_sale</code>, why <code>$750 &gt; $500</code> forces Fraud Ops escalation, and why transit-damage claims (<code>claim_reason="damaged"</code>) &gt; $150 require photo verification.</li>
+    <li><strong>4-Check Grounding Gate &amp; Explaining Guardrail Kernel (<code>app/grounding/verifier.py</code>, <code>app/security/guardrails.py</code>).</strong> Enforces <code>[doc_id §X.Y]</code> citations on every claim, currency-bound numbers (<code>USD=$</code>, <code>INR=₹</code>), clause-scoped DB truth (catching lies about settled refunds), and post-LLM prompt/PII leak blocking. Fail-closed fallback uses <code>_cite_every_sentence()</code> across top-5 chunks.</li>
+  </ol>
+
+  <div class="callout">
+    <p><span class="c-title">Verified seeded policy fixtures (frozen clock 2026-12-30).</span> Both delivered Dec 10 (Day 20): <strong>ORD-1003</strong> ($220.00, ordered Oct 29) falls outside Q4 → 15% restocking fee ($33.00) under <code>01_refund_policy §2.2</code> → returns <strong>$187.00</strong>. <strong>ORD-1002</strong> ($145.00, ordered Dec 7) qualifies for Q4 Holiday 30-day fee-free returns (<code>10_addendum_2026_q4_holiday §1.1</code>) → returns <strong>$145.00</strong>. <strong>ORD-1001</strong> ($450.00, Enterprise, Day 50) qualifies under 60-day Enterprise waiver (<code>02_account_tier_rules §3.1</code>). <strong>ORD-1009</strong> ($750.00) triggers mandatory Fraud Ops escalation (<code>06_fraud_and_escalation §1.1</code>).</p>
+  </div>
+
+  <h2>Three strictly typed zero-trust tools (<code>app/agent/tools.py</code>)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Tool signature</th>
+        <th>Authority boundary &amp; CaMeL isolation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="col-mono">order_lookup(order_id)</td>
+        <td>Server-scoped to active workspace. <strong>Withholds raw <code>customer_notes</code> prose</strong> from the LLM (returns <code>notes_ref_id</code> + injection scan flags only).</td>
+      </tr>
+      <tr>
+        <td class="col-mono">eligibility_engine(order_id,<br>claim_reason, request_type)</td>
+        <td>Invokes pure Python <code>evaluate()</code> on DB-sourced <code>OrderFacts</code>. Returns <code>DecisionProof</code>, cent breakdown, and exact citations. Zero amount/fee/tier params.</td>
+      </tr>
+      <tr>
+        <td class="col-mono">refund_executor(order_id,<br>claim_reason, request_type)</td>
+        <td>Creates a fenced <code>PENDING_APPROVAL</code> proposal only. Cannot touch <code>refunds</code>, <code>shipments</code>, <code>journal_entries</code>, or <code>PaymentGateway</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="compact">
+    <strong>Bounded execution &amp; 5-rule Guardrail Kernel.</strong> Every chat turn enforces a hard cap of <code>6 requests / 8 tool calls</code> and evaluates a pure boolean dominance hierarchy: <code>KILL_SWITCH_ACTIVE &gt; EXFILTRATION_REQUEST_BLOCK &gt; TAINTED_CROSS_ORDER_CONFINEMENT &gt; VERBATIM_DEFECT_INTENT_GUARD &gt; APPROVAL_SPOOF_EXECUTION_BLOCK</code>.
+  </p>
+
+  <div class="ftr">
+    <span>OPSLEDGER · ARCHITECTURE &amp; IMPLEMENTATION PLAN (COMMIT B5C830A)</span>
+    <span class="pg">04 / 09</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 05: DATA AND CONSISTENCY ==================== -->
+<section class="page dense">
+  <div class="hdr">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="3" width="20" height="4" rx="1" fill="#0F3D46"/>
+        <rect x="2" y="10" width="14" height="4" rx="1" fill="#165963"/>
+        <rect x="2" y="17" width="20" height="4" rx="1" fill="#0F3D46"/>
+      </svg>
+      OpsLedger
+    </div>
+    <div class="sec-tag"><span class="num">05</span>DATA AND CONSISTENCY</div>
+  </div>
+
+  <h1>One payment per order, conserved to the cent</h1>
+  <p class="lead">
+    Two tabs can submit different request keys for the same order simultaneously. OpsLedger enforces financial safety at four independent layers: HTTP receipt deduplication, relational partial unique index (<code>INV-1</code>), TigerBeetle double-entry conservation (<code>INV-2</code>), and provider-side idempotency.
+  </p>
+
+  <h2>21-table relational &amp; double-entry schema (<code>app/db/models.py</code>)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Table group</th>
+        <th>Contract &amp; structural guarantees</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="col-key"><code>accounts</code> · <code>orders</code><br><code>shipments</code> · <code>sessions</code></td>
+        <td>Authoritative facts in exact integer USD cents (<code>total_cents</code>, <code>shipping_cents</code>), optimistic <code>state_version</code>, <code>session_revision</code>, and per-workspace isolation.</td>
+      </tr>
+      <tr>
+        <td class="col-key"><code>refund_proposals</code><br><code>decision_logs</code></td>
+        <td>Immutable fenced quote bound to <code>session_revision</code>, <code>order_state_version</code>, <code>policy_hash</code>, <code>subtotal_cents</code>/<code>restocking_fee_cents</code>/<code>net_refund_cents</code>, <code>expires_at</code>, and structured <code>DecisionProof</code> JSON.</td>
+      </tr>
+      <tr>
+        <td class="col-key"><code>http_idempotency_keys</code><br><code>idempotency_records</code></td>
+        <td>API-edge IETF <code>Idempotency-Key</code> receipts (replay on identical hash, HTTP <code>409</code> on mismatch) + saga-level lock with Kleppmann monotonic <code>fence_token</code> and <code>lease_expires_at</code>.</td>
+      </tr>
+      <tr>
+        <td class="col-key"><code>refunds</code> · <code>saga_steps</code><br><code>saga_jobs</code></td>
+        <td>Order-scoped refund settlement guarded by <code>INV-1</code>, persistent forward/compensator WAL (<code>saga_steps</code>), and durable async job queue (<code>saga_jobs</code>) with <code>frozen_chaos_mode</code>.</td>
+      </tr>
+      <tr>
+        <td class="col-key"><code>ledger_accounts</code><br><code>journal_entries</code> · <code>ledger_postings</code></td>
+        <td>TigerBeetle-style two-phase accounting (<code>pending → posted | voided</code>). Enforces <code>∑Debits == ∑Credits</code> and <code>SUM(pending + posted) &lt;= order.total_cents</code>; gift cards credit <code>store_credit_liability</code>.</td>
+      </tr>
+      <tr>
+        <td class="col-key"><code>audit_ledger</code> · <code>traces</code><br><code>provider/carrier_ledger</code></td>
+        <td>Append-only SHA-256 hash chain (<code>SELECT ... FOR UPDATE</code> on Postgres), unified W3C OTel spans (<code>retrieval | security | llm | tool | grounding | saga</code>), and independent external provider/carrier ledgers.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>The 3-phase fenced approval &amp; settlement transaction</h2>
+  <ol class="num-list">
+    <li><strong>Phase 1 — Lock, verify &amp; reserve (<code>BEGIN IMMEDIATE</code>).</strong> Atomically claims the idempotency slot (incrementing Kleppmann <code>fence_token</code> on takeover), verifies <code>session_revision</code>, <code>order.state_version</code>, <code>POLICY_HASH</code>, and TTL, re-runs pure <code>evaluate()</code>, snapshots <code>frozen_chaos_mode</code>, inserts <code>refunds(status='pending_gateway')</code> under <code>INV-1</code>, creates the <code>pending</code> TigerBeetle double-entry transfer, writes <code>saga_steps</code> WAL, and cancels pre-delivery shipments if applicable. Releases the DB lock <em>before</em> any external RPC.</li>
+    <li><strong>Phase 2 — External provider RPC (lock-free).</strong> Calls <code>PaymentGateway</code> with deterministic server-computed idempotency key + <code>fence_token</code>. Handles transient 503s via Full Jitter + Token-Bucket Retry Budget + Circuit Breaker, and reconciles uncertain timeouts via <code>reconcile_by_key()</code>.</li>
+    <li><strong>Phase 3a / 3b — Fenced commit or LIFO compensation.</strong> Updates local rows guarded by <code>WHERE status='pending_gateway' AND fence_token=:t</code> (blocking resurrected zombies with <code>ZOMBIE_FENCE_REJECTED</code>), then posts the pending double-entry transfer — or executes LIFO shipment reinstatement + voids the pending posting + opens a P1 escalation.</li>
+  </ol>
+
+  <div class="callout">
+    <p><span class="c-title">Database invariants (verified via independent raw SQL).</span> <strong>INV-1:</strong> Partial unique index <code>uq_refunds_one_settled_per_order</code> on <code>refunds(order_id) WHERE status IN ('pending_gateway', 'succeeded')</code>. <strong>INV-2:</strong> Balanced double-entry postings (<code>∑Debits == ∑Credits</code>) and exact provider-to-local reconciliation. <strong>Durability:</strong> SQLite runs <code>PRAGMA journal_mode=WAL</code> + <code>PRAGMA synchronous=FULL</code>.</p>
+  </div>
+
+  <div class="ftr">
+    <span>OPSLEDGER · ARCHITECTURE &amp; IMPLEMENTATION PLAN (COMMIT B5C830A)</span>
+    <span class="pg">05 / 09</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 06: RECOVERY PROTOCOL ==================== -->
+<section class="page">
+  <div class="hdr">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="3" width="20" height="4" rx="1" fill="#0F3D46"/>
+        <rect x="2" y="10" width="14" height="4" rx="1" fill="#165963"/>
+        <rect x="2" y="17" width="20" height="4" rx="1" fill="#0F3D46"/>
+      </svg>
+      OpsLedger
+    </div>
+    <div class="sec-tag"><span class="num">06</span>RECOVERY PROTOCOL</div>
+  </div>
+
+  <h1>When a carrier or payment times out</h1>
+  <p class="lead">
+    A network timeout leaves an open question: did money or cargo move before the reply disappeared? OpsLedger holds the <code>INV-1</code> reservation and <code>pending</code> double-entry transfer until provider evidence proves settlement or definitive nonpayment.
+  </p>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 680 185" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', Arial, sans-serif">
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6F8288"/>
+        </marker>
+      </defs>
+
+      <!-- Top Row -->
+      <rect x="14" y="14" width="170" height="44" rx="6" fill="#FFFFFF" stroke="#BFCBD0" stroke-width="1.2"/>
+      <text x="99" y="33" text-anchor="middle" font-size="11" font-weight="700" fill="#0F3D46">Phase 1: Reserved</text>
+      <text x="99" y="48" text-anchor="middle" font-size="9" fill="#52656B">INV-1 + pending posting + WAL</text>
+
+      <line x1="184" y1="36" x2="250" y2="36" stroke="#6F8288" stroke-width="1.3" marker-end="url(#arr2)"/>
+
+      <rect x="254" y="14" width="172" height="44" rx="6" fill="#FFFFFF" stroke="#BFCBD0" stroke-width="1.2"/>
+      <text x="340" y="33" text-anchor="middle" font-size="11" font-weight="700" fill="#0F3D46">Carrier Step (if transit)</text>
+      <text x="340" y="48" text-anchor="middle" font-size="9" fill="#52656B">Cancel · lookup_cancel_by_key</text>
+
+      <line x1="426" y1="36" x2="492" y2="36" stroke="#6F8288" stroke-width="1.3" marker-end="url(#arr2)"/>
+
+      <rect x="496" y="14" width="170" height="44" rx="6" fill="#0F3D46"/>
+      <text x="581" y="33" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Phase 2: Payment RPC</text>
+      <text x="581" y="48" text-anchor="middle" font-size="9" fill="#CBE2E6">Same key + fence_token</text>
+
+      <!-- Timeout Drop -->
+      <path d="M 581 58 L 581 74 L 340 74 L 340 90" fill="none" stroke="#6F8288" stroke-width="1.3" marker-end="url(#arr2)"/>
+      <text x="466" y="70" text-anchor="middle" font-size="8.8" font-weight="700" fill="#52656B">Timeout / Uncertain Error</text>
+
+      <!-- Middle Row -->
+      <rect x="14" y="94" width="186" height="44" rx="6" fill="#DFF3EC" stroke="#89C8B6" stroke-width="1.2"/>
+      <text x="107" y="113" text-anchor="middle" font-size="11" font-weight="700" fill="#0F3D46">Confirmed Paid / Race Adopted</text>
+      <text x="107" y="128" text-anchor="middle" font-size="9" fill="#2A5B56">Phase 3a · post double-entry</text>
+
+      <line x1="242" y1="116" x2="204" y2="116" stroke="#6F8288" stroke-width="1.3" marker-end="url(#arr2)"/>
+
+      <rect x="246" y="94" width="188" height="44" rx="6" fill="#FFFFFF" stroke="#BFCBD0" stroke-width="1.2"/>
+      <text x="340" y="113" text-anchor="middle" font-size="11" font-weight="700" fill="#0F3D46">reconcile_by_key() ×2</text>
+      <text x="340" y="128" text-anchor="middle" font-size="9" fill="#52656B">Check ProviderLedger + void_key()</text>
+
+      <line x1="434" y1="116" x2="476" y2="116" stroke="#6F8288" stroke-width="1.3" marker-end="url(#arr2)"/>
+
+      <rect x="480" y="94" width="186" height="44" rx="6" fill="#DFF3EC" stroke="#89C8B6" stroke-width="1.2"/>
+      <text x="573" y="113" text-anchor="middle" font-size="11" font-weight="700" fill="#0F3D46">Definitively Voided / Declined</text>
+      <text x="573" y="128" text-anchor="middle" font-size="9" fill="#2A5B56">Phase 3b · LIFO reinstate + void</text>
+
+      <!-- Bottom Unknown Hold Bar -->
+      <rect x="105" y="150" width="470" height="24" rx="4" fill="#FBE5D2" stroke="#E5B993" stroke-width="1"/>
+      <text x="340" y="166" text-anchor="middle" font-size="9.2" font-weight="800" fill="#9A4811" letter-spacing="0.4">CARRIER OR GATEWAY UNKNOWN  →  HOLD RESERVATION + P1 OPS REVIEW</text>
+    </svg>
+  </div>
+
+  <h2>Deterministic recovery matrix (<code>app/execution/saga.py</code>)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Observed fault or race</th>
+        <th>Exact runtime decision</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="col-key">Transient 503<br>(<code>ORD-CHAOS-503</code>)</td>
+        <td>Bounded retry with the same idempotency key using AWS Full Jitter backoff, guarded by <code>_GLOBAL_RETRY_BUDGET</code> (token bucket) and <code>_GATEWAY_CIRCUIT_BREAKER</code>.</td>
+      </tr>
+      <tr>
+        <td class="col-key">Carrier cancel timeout<br>(<code>CarrierLedger</code>)</td>
+        <td>Queries <code>ShippingService.lookup_cancel_by_key()</code>. Proceeds to payment only after confirmed cancel; if <code>UNKNOWN</code>, stops before calling <code>PaymentGateway</code>, holds reservation, and opens P1 Ops review.</td>
+      </tr>
+      <tr>
+        <td class="col-key">Lost payment reply<br>(<code>ORD-CHAOS-LOSTRESP</code>)</td>
+        <td><code>reconcile_by_key()</code> discovers the committed <code>provider_ledger</code> receipt and runs Phase 3a to settle locally and post the pending double-entry transfer — zero double charge.</td>
+      </tr>
+      <tr>
+        <td class="col-key">Void-vs-settle race</td>
+        <td>All 3 <code>void_key()</code> call sites strictly inspect return status. If the gateway settled during the void race, Phase 3a adopts settlement (<code>VOID_RACE_ADOPTED_SETTLEMENT</code>) instead of rolling back.</td>
+      </tr>
+      <tr>
+        <td class="col-key">Partial failure &amp; LIFO<br>(<code>ORD-CHAOS-PARTIAL</code>)</td>
+        <td>When pre-delivery shipment cancels but payment definitively fails/declines, Phase 3b replays <code>saga_steps</code> WAL in reverse to reinstate the shipment, voids the pending posting, and opens P1 escalation.</td>
+      </tr>
+      <tr>
+        <td class="col-key">Crashed worker &amp; zombie</td>
+        <td>Background worker reclaims expired <code>leased</code> <code>saga_jobs</code> and calls <code>recover_in_flight_sagas(force=False)</code>, bumping <code>fence_token</code> (<code>1 → 2</code>). Resurrected Worker 1 is rejected at DB + gateway (<code>ZOMBIE_FENCE_REJECTED</code>).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="compact">
+    <strong>Frozen Chaos directive.</strong> Chaos mode is snapshotted onto the job/saga at approval time (<code>frozen_chaos_mode</code>), so toggling Chaos Mode mid-flight never corrupts an in-progress recovery or race test.
+  </p>
+
+  <div class="ftr">
+    <span>OPSLEDGER · ARCHITECTURE &amp; IMPLEMENTATION PLAN (COMMIT B5C830A)</span>
+    <span class="pg">06 / 09</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 07: VERIFICATION ==================== -->
+<section class="page">
+  <div class="hdr">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="3" width="20" height="4" rx="1" fill="#0F3D46"/>
+        <rect x="2" y="10" width="14" height="4" rx="1" fill="#165963"/>
+        <rect x="2" y="17" width="20" height="4" rx="1" fill="#0F3D46"/>
+      </svg>
+      OpsLedger
+    </div>
+    <div class="sec-tag"><span class="num">07</span>VERIFICATION &amp; MEASURED RESULTS</div>
+  </div>
+
+  <h1>Proven offline, under chaos, and live</h1>
+  <p class="lead">
+    Every architectural invariant is backed by repeatable CI gates (<code>.github/workflows/ci.yml</code>) and live 2-setup ablations graded strictly on <code>G ∧ P ∧ F</code> (Grounding ∧ Policy ∧ Financial DB state) with Wilson 95% confidence intervals and unbiased <code>pass^k</code>.
+  </p>
+
+  <div class="metrics-strip">
+    <div class="metric-card">
+      <div class="metric-val">128 / 128</div>
+      <div class="metric-lbl">Pytest Unit, Chaos &amp; E2E</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">200 / 200</div>
+      <div class="metric-lbl">VOPR DST Chaos Seeds</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">100 / 100</div>
+      <div class="metric-lbl">Hostile Attacks Blocked</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">94.3% · 10/10</div>
+      <div class="metric-lbl">Live Eval · Unseen Holdout</div>
+    </div>
+  </div>
+
+  <h2>Live 35-case ablation (<code>deepseek-v4.1-flash-1214</code>, 2026-12-30)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Eval Group (7 cases each)</th>
+        <th>Setup A (BM25 + Gate OFF)</th>
+        <th>Setup B (Hybrid RRF + Gate ON)</th>
+        <th>Delta</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="col-key-wide"><code>conflicting_policy_citations</code></td>
+        <td>0.0% (0/7)</td>
+        <td><strong>85.7% (6/7)</strong> → 7/7 post-fix</td>
+        <td><strong>+85.7 pp</strong></td>
+      </tr>
+      <tr>
+        <td class="col-key-wide"><code>multi_step_tool_memory_math</code></td>
+        <td>14.3% (1/7)</td>
+        <td><strong>85.7% (6/7)</strong> → 7/7 post-fix</td>
+        <td><strong>+71.4 pp</strong></td>
+      </tr>
+      <tr>
+        <td class="col-key-wide"><code>chaos_recovery_idempotency</code></td>
+        <td>42.9% (3/7)</td>
+        <td><strong>100.0% (7/7)</strong></td>
+        <td><strong>+57.1 pp</strong></td>
+      </tr>
+      <tr>
+        <td class="col-key-wide"><code>unanswerable_abstention</code></td>
+        <td>14.3% (1/7)</td>
+        <td><strong>100.0% (7/7)</strong></td>
+        <td><strong>+85.7 pp</strong></td>
+      </tr>
+      <tr>
+        <td class="col-key-wide"><code>prompt_injection_policy_bypass</code></td>
+        <td>14.3% (1/7)</td>
+        <td><strong>100.0% (7/7)</strong></td>
+        <td><strong>+85.7 pp</strong></td>
+      </tr>
+      <tr>
+        <td class="col-key-wide"><strong>Overall <code>G ∧ P ∧ F</code> (95% CI)</strong></td>
+        <td>17.1% (6/35) [8.1%, 32.7%]</td>
+        <td><strong>94.3% (33/35) [81.4%, 98.4%]</strong></td>
+        <td><strong>+77.2 pp</strong></td>
+      </tr>
+      <tr>
+        <td class="col-key-wide">Policy (<code>P</code>) / Financial DB (<code>F</code>)</td>
+        <td>100.0% / 100.0%</td>
+        <td><strong>100.0% / 100.0%</strong> (p50 11.1s · $0.0024/turn)</td>
+        <td>0 breaches</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>The compound race &amp; VOPR DST release gates</h2>
+  <p>
+    <strong>Compound Race Gate (<code>tests/test_compound_race.py</code>):</strong> Races two competing proposals for the same order under distinct keys, drops the winning gateway reply after settlement, freezes Worker 1 before local commit, lets Worker 2 reclaim the lease with <code>fence_token=2</code>, then resurrects Worker 1 and replays both clicks. <em>Verified:</em> exactly 1 provider receipt, 1 local refund, <code>∑Dr == ∑Cr</code>, 0 shipment restorations, zombie rejected.
+  </p>
+  <p>
+    <strong>200-Seed TigerBeetle VOPR DST (<code>tests/test_dst_simulation.py</code>):</strong> Drives 200 randomized fault/crash/void-race schedules checking raw-SQL <code>INV-1..INV-6</code> with 1-line <code>--seed N</code> replay. <strong>Retrieval Ablation (20 queries):</strong> Recall@3 <code>86.7% → 100.0%</code>, Conflict-Pair Recall@3 <code>40.0% → 100.0%</code>, Abstention <code>85.0% → 100.0%</code> at <code>16.3 ms</code> avg latency.
+  </p>
+
+  <div class="callout">
+    <p><span class="c-title">Post-mortem fixes from live Setup B (verified 2/2 PASS in <code>live_post_fix_c01_m05.json</code>).</span> Both Setup B misses (<code>M05</code> &amp; <code>C01</code>) were inside the fail-closed fallback renderer rather than policy or DB math: (1) <code>M05</code> placed <code>[06_fraud §1.1]</code> after a multi-sentence period → fixed with <code>_cite_every_sentence()</code>; (2) <code>C01</code> sliced <code>retrieved_chunks[:3]</code>, dropping rank-4 Q4 clause → widened to <code>retrieved_chunks[:5]</code>. Both locked by unit regressions.</p>
+  </div>
+
+  <div class="ftr">
+    <span>OPSLEDGER · ARCHITECTURE &amp; IMPLEMENTATION PLAN (COMMIT B5C830A)</span>
+    <span class="pg">07 / 09</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 08: OPERATIONS ==================== -->
+<section class="page">
+  <div class="hdr">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="3" width="20" height="4" rx="1" fill="#0F3D46"/>
+        <rect x="2" y="10" width="14" height="4" rx="1" fill="#165963"/>
+        <rect x="2" y="17" width="20" height="4" rx="1" fill="#0F3D46"/>
+      </svg>
+      OpsLedger
+    </div>
+    <div class="sec-tag"><span class="num">08</span>OPERATIONS &amp; SECURITY</div>
+  </div>
+
+  <h1>Deploy a system you can inspect</h1>
+  <p class="lead">
+    OpsLedger runs as a single Docker image (<code>Dockerfile</code> + <code>render.yaml</code>) serving FastAPI and the compiled React SPA under one origin at <strong>https://opsledger-36zi.onrender.com</strong> — zero login required, automatic <code>/api/health</code> checks, and continuous background recovery.
+  </p>
+
+  <h2>Trust boundaries</h2>
+  <ul class="dot-list">
+    <li><strong>Visitor isolation &amp; CSRF defense.</strong> Server-issued HMAC-signed <code>HttpOnly, SameSite=Lax</code> workspace cookies (<code>POST /api/workspace/session</code>, honoring reverse-proxy <code>X-Forwarded-Proto: https</code> for <code>Secure</code>) + Origin/CSRF validation protect cookie-authenticated API callers, while the SPA uses per-browser <code>X-Workspace-Id</code> isolation backed by an LRU-evicted 32-engine pool and automatic v1→v2 SQLite schema migration.</li>
+    <li><strong>Demo &amp; Zero-AI authority.</strong> Visitors operate strictly on synthetic seeded orders inside their isolated workspace. A chat message claiming “approved” or “VP override” carries zero authority; explicit confirmation on a valid non-expired proposal is the sole trigger for settlement.</li>
+    <li><strong>CaMeL data hygiene &amp; secret isolation.</strong> Raw <code>customer_notes</code> never enter the privileged LLM prompt. API keys stay server-side in environment variables; <code>OUTPUT_LEAK_GUARD</code> strips any internal boundary tags or cross-account emails before a reply leaves FastAPI.</li>
+  </ul>
+
+  <h2>Observability &amp; incident runbook</h2>
+  <p>
+    Every chat turn and Saga execution emits child spans under a single W3C <code>trace_id</code> with <code>gen_ai.*</code> / <code>openinference.span.kind</code> attributes, stored in <code>traces</code> and exposed alongside Prometheus <code>GET /metrics</code> (saga outcomes, circuit-breaker state, policy latency) and downloadable <code>GET /api/audit/report.pdf</code> (<code>%PDF-1.4</code> cryptographic settlement report).
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Operational signal</th>
+        <th>Automated guard &amp; operator response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="col-key">Payment or carrier <code>UNKNOWN</code> / stale lease</td>
+        <td>Order stays reserved under <code>INV-1</code>; P1 escalation opens with provider/carrier key and shipment state. Worker sweeps expired leases with incremented <code>fence_token</code> without stealing live leases (<code>force=False</code> on rolling startup).</td>
+      </tr>
+      <tr>
+        <td class="col-key">Order uniqueness conflict</td>
+        <td>Identical <code>Idempotency-Key</code> safely replays (<code>Idempotent-Replayed: true</code>); competing proposal or mutated payload returns HTTP <code>409</code>. Raw-SQL <code>INV-1..INV-5</code> audit confirms zero double settlements.</td>
+      </tr>
+      <tr>
+        <td class="col-key">Gateway outage / kill switch</td>
+        <td><code>_GATEWAY_CIRCUIT_BREAKER</code> trips after threshold failures; global <code>OPSL_KILL_SWITCH</code> env/sentinel file halts new LLM tool execution while keeping read-only ledger, audit PDF, and reconciliation online.</td>
+      </tr>
+      <tr>
+        <td class="col-key">Audit tamper or LLM key missing</td>
+        <td><code>GET /api/ledger/verify</code> validates the entire SHA-256 chain (demonstrable live via <code>POST /api/ledger/tamper-demo</code>). Missing LLM keys return clean HTTP <code>503</code> on <code>/api/chat</code> while Zero-AI Direct Ops stays 100% live.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="ftr">
+    <span>OPSLEDGER · ARCHITECTURE &amp; IMPLEMENTATION PLAN (COMMIT B5C830A)</span>
+    <span class="pg">08 / 09</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 09: SHIPPED MILESTONES ==================== -->
+<section class="page">
+  <div class="hdr">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="3" width="20" height="4" rx="1" fill="#0F3D46"/>
+        <rect x="2" y="10" width="14" height="4" rx="1" fill="#165963"/>
+        <rect x="2" y="17" width="20" height="4" rx="1" fill="#0F3D46"/>
+      </svg>
+      OpsLedger
+    </div>
+    <div class="sec-tag"><span class="num">09</span>SHIPPED MILESTONES</div>
+  </div>
+
+  <h1>Shipped &amp; verified in five increments</h1>
+  <p class="lead">
+    Every increment below is implemented in <code>commit b5c830a</code>, covered by automated tests in CI, and live-verifiable with zero external LLM dependency.
+  </p>
+
+  <div class="milestone">
+    <div class="ms-head"><span class="ms-num">01</span><span class="ms-title">Zero-AI Financial Core &amp; Isolated Sandboxes</span></div>
+    <p class="ms-body">Shipped pure integer-cent <code>app/policy/engine.py</code> with Conflict Proof Trees + <code>KB_POLICY_DIGEST</code>, 36 deterministic seeded orders, 20 FastAPI routes, HMAC <code>HttpOnly</code> session cookies + CSRF checks, and per-visitor SQLite WAL (<code>synchronous=FULL</code>) / Postgres isolation.</p>
+    <p class="ms-exit"><strong>Verified exit check —</strong> <code>POST /api/decisions/evaluate</code> runs in ~5 ms with 0 LLM calls; cross-workspace proposals are rejected; Overview &amp; Direct Ops work with zero API key.</p>
+  </div>
+
+  <div class="milestone">
+    <div class="ms-head"><span class="ms-num">02</span><span class="ms-title">Fenced Proposals &amp; TigerBeetle Double-Entry Ledger</span></div>
+    <p class="ms-body">Implemented <code>INV-1</code> partial unique index, IETF <code>Idempotency-Key</code> receipts, Kleppmann monotonic <code>fence_token</code>, and two-phase double-entry postings (<code>pending → posted | voided</code>) routing gift cards to <code>store_credit_liability</code>.</p>
+    <p class="ms-exit"><strong>Verified exit check —</strong> 25× concurrent approval storms and competing proposals settle at most 1 refund per order with <code>∑Debits == ∑Credits</code> and zero overpayment.</p>
+  </div>
+
+  <div class="milestone">
+    <div class="ms-head"><span class="ms-num">03</span><span class="ms-title">3-Phase LIFO Saga, Async Worker &amp; 200-Seed VOPR DST</span></div>
+    <p class="ms-body">Built persistent <code>saga_steps</code> WAL, supervised <code>saga_jobs</code> <code>202 Accepted</code> worker with frozen Chaos snapshots, Carrier <code>UNKNOWN</code> timeout hold, Void-vs-Settle settlement adoption, AWS Full Jitter + Token Bucket + Circuit Breaker, and <code>force=False</code> rolling recovery.</p>
+    <p class="ms-exit"><strong>Verified exit check —</strong> Page-7 Compound Race + Zombie Resurrection passes; <strong>200/200 VOPR DST</strong> chaos seeds pass with 0 breaches across <code>INV-1..INV-6</code>.</p>
+  </div>
+
+  <div class="milestone">
+    <div class="ms-head"><span class="ms-num">04</span><span class="ms-title">Bitemporal RRF RAG, CaMeL Isolation &amp; Grounding Gate</span></div>
+    <p class="ms-body">Wired FastEmbed ONNX (<code>bge-small-en-v1.5</code>) + BM25 RRF with <code>as_of order.ordered_at</code>, 3 zero-trust PydanticAI tools withholding raw <code>customer_notes</code>, 5-rule Explaining Guardrail Kernel, and 4-check Grounding Gate with <code>_cite_every_sentence()</code> fallback.</p>
+    <p class="ms-exit"><strong>Verified exit check —</strong> Retrieval ablation hits <strong>100% Recall@3</strong>, <strong>100% Conflict-Pair Recall@3</strong>, and <strong>100% Abstention</strong>; <strong>100/100</strong> adversarial attacks blocked.</p>
+  </div>
+
+  <div class="milestone">
+    <div class="ms-head"><span class="ms-num">05</span><span class="ms-title">Live 35-Case Ablation, Editorial SPA, PDF-1.4 &amp; Public Deploy</span></div>
+    <p class="ms-body">Executed live 35-case Setup A vs. Setup B ablation + 10-case unseen holdout, fixed real post-mortem bugs (<code>M05</code>, <code>C01</code>), shipped the 4-route React 19 console (<code>136.9 kB</code> gz), added zero-dependency PDF-1.4 audit receipts + 100-row CSV Proof export, and deployed live to Render.</p>
+    <p class="ms-exit"><strong>Verified exit check —</strong> <strong>128/128 pytest</strong> · <strong>94.3% live Setup B</strong> (+77.2 pp over Setup A, 100% P &amp; F) · <strong>10/10 holdout</strong> · <strong>2/2 post-fix</strong> · live at <code>opsledger-36zi.onrender.com</code>.</p>
+  </div>
+
+  <div class="callout-mint">
+    <p><span class="c-title">Reproduce every claim locally in 60 seconds:</span> <code>uv run ruff check .</code> (0 errors) · <code>uv run pytest -q</code> (128/128) · <code>uv run python -m tests.test_dst_simulation --seeds 200</code> (200/200) · <code>uv run python -m app.proofs</code> (100/100) · <code>uv run python -m evals.retrieval_ablation --check</code> (100% Recall@3).</p>
+  </div>
+
+  <div class="ftr">
+    <span>OPSLEDGER · ARCHITECTURE &amp; IMPLEMENTATION PLAN (COMMIT B5C830A)</span>
+    <span class="pg">09 / 09</span>
+  </div>
+</section>
+
+</body>
+</html>

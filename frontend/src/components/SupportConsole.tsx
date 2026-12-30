@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Activity,
   AlertOctagon,
@@ -26,8 +27,10 @@ import type {
   RunTrace,
 } from '../types/api';
 import { formatDateTime, formatMs, formatUsd } from '../lib/format';
+import { QCLAY_EASE, UXD_SPRING, UXD_SPRING_SNAPPY, UXD_SPRING_SOFT } from '../lib/motion';
 import { AtmosphericStage } from './AtmosphericStage';
 import { MarkdownText } from './MarkdownText';
+import { MaskedHeadline } from './MotionPrimitives';
 import { ProposalSlipCard } from './ProposalApprovalModal';
 
 interface SupportConsoleProps {
@@ -76,11 +79,13 @@ function GroundingBadge({ report }: { report: GroundingReport }) {
 
   return (
     <div className="inline-block">
-      <button
+      <motion.button
         type="button"
+        whileTap={{ scale: 0.94 }}
+        transition={UXD_SPRING_SNAPPY}
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={expanded}
-        className={`ops-transition inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${tone}`}
+        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium transition-colors ${tone}`}
       >
         {report.repaired ? (
           <Wrench className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -90,49 +95,62 @@ function GroundingBadge({ report }: { report: GroundingReport }) {
           <ShieldAlert className="h-3 w-3 shrink-0" aria-hidden="true" />
         )}
         <span>{label}</span>
-        {expanded ? (
-          <ChevronUp className="h-3 w-3 shrink-0" aria-hidden="true" />
-        ) : (
+        <motion.span
+          animate={{ rotate: expanded ? 180 : 0 }}
+          transition={UXD_SPRING_SNAPPY}
+          className="inline-flex"
+        >
           <ChevronDown className="h-3 w-3 shrink-0" aria-hidden="true" />
+        </motion.span>
+      </motion.button>
+
+      <AnimatePresence initial={false}>
+        {expanded && (
+          <motion.div
+            key="grounding-report"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={UXD_SPRING_SOFT}
+            className="overflow-hidden"
+          >
+            <div className="mt-1.5 rounded-xl border border-rule bg-canvas p-2.5 text-xs text-ink-secondary">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <div>
+                  <span className="text-[11px] text-ink-muted">Verified citations</span>
+                  <div className="font-mono font-medium text-ink">
+                    {report.verified_citations.length}
+                  </div>
+                </div>
+                <div>
+                  <span className="text-[11px] text-ink-muted">Numbers checked</span>
+                  <div className="font-mono font-medium text-ink">
+                    {report.checked_numbers.length}
+                  </div>
+                </div>
+                <div>
+                  <span className="text-[11px] text-ink-muted">DB truth aligned</span>
+                  <div
+                    className={`font-medium ${report.db_truth_ok ? 'text-verify' : 'text-danger'}`}
+                  >
+                    {report.db_truth_ok ? 'Verified' : 'Mismatch repaired'}
+                  </div>
+                </div>
+              </div>
+
+              {report.violations.length > 0 && (
+                <ul className="mt-2 space-y-1 border-t border-rule pt-2">
+                  {report.violations.map((v, idx) => (
+                    <li key={idx} className="text-[11.5px] text-danger">
+                      <span className="font-semibold">{v.check}:</span> {v.detail}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </motion.div>
         )}
-      </button>
-
-      {expanded && (
-        <div className="animate-ops-reveal mt-1.5 rounded-xl border border-rule bg-canvas p-2.5 text-xs text-ink-secondary">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            <div>
-              <span className="text-[11px] text-ink-muted">Verified citations</span>
-              <div className="font-mono font-medium text-ink">
-                {report.verified_citations.length}
-              </div>
-            </div>
-            <div>
-              <span className="text-[11px] text-ink-muted">Numbers checked</span>
-              <div className="font-mono font-medium text-ink">
-                {report.checked_numbers.length}
-              </div>
-            </div>
-            <div>
-              <span className="text-[11px] text-ink-muted">DB truth aligned</span>
-              <div
-                className={`font-medium ${report.db_truth_ok ? 'text-verify' : 'text-danger'}`}
-              >
-                {report.db_truth_ok ? 'Verified' : 'Mismatch repaired'}
-              </div>
-            </div>
-          </div>
-
-          {report.violations.length > 0 && (
-            <ul className="mt-2 space-y-1 border-t border-rule pt-2">
-              {report.violations.map((v, idx) => (
-                <li key={idx} className="text-[11.5px] text-danger">
-                  <span className="font-semibold">{v.check}:</span> {v.detail}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -203,11 +221,13 @@ export function SupportConsole({
           <h1 className="text-sm font-semibold tracking-[-0.015em] text-ink">
             Support Console
           </h1>
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.94 }}
+            transition={UXD_SPRING_SNAPPY}
             onClick={() => setHistoryOpen((prev) => !prev)}
             aria-expanded={historyOpen}
-            className={`ops-transition inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
               historyOpen
                 ? 'border-ink bg-ink text-white'
                 : 'border-rule bg-canvas text-ink-secondary hover:border-rule-strong hover:text-ink'
@@ -215,16 +235,18 @@ export function SupportConsole({
           >
             <History className="h-3.5 w-3.5" aria-hidden="true" />
             <span>History ({sessions.length})</span>
-          </button>
+          </motion.button>
         </div>
 
         <div className="flex items-center gap-1.5">
           {hasMessages && (
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.94 }}
+              transition={UXD_SPRING_SNAPPY}
               onClick={() => setPresetsExpanded((prev) => !prev)}
               aria-expanded={presetsExpanded}
-              className="ops-transition inline-flex items-center gap-1 rounded-full border border-rule bg-canvas px-2.5 py-1 text-xs font-medium text-ink-secondary hover:border-rule-strong hover:text-ink"
+              className="inline-flex items-center gap-1 rounded-full border border-rule bg-canvas px-2.5 py-1 text-xs font-medium text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink"
             >
               <Sparkles className="h-3 w-3 text-iris" aria-hidden="true" />
               <span>Scenarios ({presets.length})</span>
@@ -233,109 +255,147 @@ export function SupportConsole({
               ) : (
                 <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-            </button>
+            </motion.button>
           )}
 
-          <button
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.94 }}
+            transition={UXD_SPRING_SNAPPY}
             onClick={onNewSession}
-            className="ops-transition inline-flex items-center gap-1 rounded-full border border-rule-strong bg-panel px-2.5 py-1 text-xs font-medium text-ink hover:bg-inset active:scale-[0.98]"
+            className="inline-flex items-center gap-1 rounded-full border border-rule-strong bg-panel px-2.5 py-1 text-xs font-medium text-ink shadow-2xs transition-colors hover:bg-inset"
           >
             <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>New</span>
-          </button>
+          </motion.button>
         </div>
       </div>
 
-      {/* Saved Session History Drawer (inspired by universal-frontend §3.12) */}
-      {historyOpen && (
-        <div className="animate-ops-reveal border-b border-rule bg-canvas px-4 py-2.5">
-          <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-ink-muted">
-            <span>Saved workspace sessions</span>
-            <span className="font-mono">{sessions.length} saved</span>
-          </div>
-          <div className="max-h-44 space-y-1 overflow-y-auto ops-scroll">
-            {sessions.map((s) => {
-              const current = s.sessionId === activeSession.sessionId;
-              return (
-                <button
-                  key={s.sessionId}
-                  type="button"
-                  onClick={() => {
-                    onSelectSession(s.sessionId);
-                    setHistoryOpen(false);
-                  }}
-                  className={`ops-transition flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs ${
-                    current
-                      ? 'border-ink bg-panel font-semibold text-ink shadow-2xs'
-                      : 'border-rule bg-panel/70 text-ink-secondary hover:border-rule-strong hover:bg-panel hover:text-ink'
-                  }`}
-                >
-                  <span className="truncate">{s.title}</span>
-                  <span className="shrink-0 font-mono text-[10.5px] text-ink-muted">
-                    {s.messages.length} msg · {formatDateTime(s.updatedAt)}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      {/* Saved Session History Drawer (spring-height accordion) */}
+      <AnimatePresence initial={false}>
+        {historyOpen && (
+          <motion.div
+            key="console-history-drawer"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={UXD_SPRING_SOFT}
+            className="overflow-hidden border-b border-rule bg-canvas"
+          >
+            <div className="px-4 py-2.5">
+              <div className="mb-1.5 flex items-center justify-between text-[11px] font-medium text-ink-muted">
+                <span>Saved workspace sessions</span>
+                <span className="font-mono">{sessions.length} saved</span>
+              </div>
+              <div className="max-h-44 space-y-1 overflow-y-auto ops-scroll">
+                {sessions.map((s) => {
+                  const current = s.sessionId === activeSession.sessionId;
+                  return (
+                    <motion.button
+                      key={s.sessionId}
+                      type="button"
+                      whileTap={{ scale: 0.985 }}
+                      transition={UXD_SPRING_SNAPPY}
+                      onClick={() => {
+                        onSelectSession(s.sessionId);
+                        setHistoryOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-colors ${
+                        current
+                          ? 'border-ink bg-panel font-semibold text-ink shadow-2xs'
+                          : 'border-rule bg-panel/70 text-ink-secondary hover:border-rule-strong hover:bg-panel hover:text-ink'
+                      }`}
+                    >
+                      <span className="truncate">{s.title}</span>
+                      <span className="shrink-0 font-mono text-[10.5px] text-ink-muted">
+                        {s.messages.length} msg · {formatDateTime(s.updatedAt)}
+                      </span>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Collapsible Scenario Drawer (when chat is active) */}
-      {hasMessages && presetsExpanded && (
-        <div className="animate-ops-reveal border-b border-rule bg-canvas px-4 py-2.5">
-          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-            {presets.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                disabled={sending}
-                onClick={() => {
-                  setPresetsExpanded(false);
-                  onRunPreset(preset);
-                }}
-                className="ops-card-lift group flex flex-col justify-between rounded-xl border border-rule bg-panel px-3 py-2 text-left hover:border-ink/25 disabled:opacity-55"
-              >
-                <div className="flex w-full items-center justify-between gap-2">
-                  <span className="truncate text-xs font-semibold text-ink">
-                    {preset.label}
-                  </span>
-                  <span
-                    className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-medium ${
-                      preset.requires_chaos_mode
-                        ? 'border-chaos-border bg-chaos-bg text-chaos'
-                        : 'border-rule bg-inset text-ink-secondary'
-                    }`}
-                  >
-                    {preset.requires_chaos_mode && (
-                      <Flame className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-                    )}
-                    {preset.badge}
-                  </span>
-                </div>
-                <p className="mt-0.5 line-clamp-1 text-[11px] text-ink-muted">
-                  {preset.description}
-                </p>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      {/* Collapsible Scenario Drawer (spring-height accordion) */}
+      <AnimatePresence initial={false}>
+        {hasMessages && presetsExpanded && (
+          <motion.div
+            key="console-presets-drawer"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={UXD_SPRING_SOFT}
+            className="overflow-hidden border-b border-rule bg-canvas"
+          >
+            <div className="grid grid-cols-1 gap-1.5 px-4 py-2.5 sm:grid-cols-2">
+              {presets.map((preset) => (
+                <motion.button
+                  key={preset.id}
+                  type="button"
+                  disabled={sending}
+                  whileHover={{ y: -1.5 }}
+                  whileTap={{ scale: 0.975 }}
+                  transition={UXD_SPRING_SNAPPY}
+                  onClick={() => {
+                    setPresetsExpanded(false);
+                    onRunPreset(preset);
+                  }}
+                  className="group flex flex-col justify-between rounded-xl border border-rule bg-panel px-3 py-2 text-left shadow-2xs transition-colors hover:border-ink/25 disabled:opacity-55"
+                >
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span className="truncate text-xs font-semibold text-ink">
+                      {preset.label}
+                    </span>
+                    <span
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-medium ${
+                        preset.requires_chaos_mode
+                          ? 'border-chaos-border bg-chaos-bg text-chaos'
+                          : 'border-rule bg-inset text-ink-secondary'
+                      }`}
+                    >
+                      {preset.requires_chaos_mode && (
+                        <Flame className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                      )}
+                      {preset.badge}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 line-clamp-1 text-[11px] text-ink-muted">
+                    {preset.description}
+                  </p>
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Main Chat Timeline OR Orbit Editorial Aurora Hero Stage */}
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 ops-scroll">
         {!hasMessages ? (
-          <div className="animate-ops-reveal space-y-4">
-            {/* Editorial Headline Block (Uniform crisp typography, no cliché accent words) */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.34, ease: QCLAY_EASE }}
+            className="space-y-4"
+          >
+            {/* Editorial Headline Block (QClay masked wipe) */}
             <div className="space-y-1.5 px-1 pt-1">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-rule bg-canvas px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary">
                 <span className="h-1.5 w-1.5 rounded-full bg-iris" />
                 <span>AI Financial Operations Agent</span>
               </div>
-              <h2 className="editorial-heading text-[22px] text-ink sm:text-[25px]">
-                Resolve tickets cleanly without double-paying a cent
-              </h2>
+              <MaskedHeadline
+                as="h2"
+                immediate
+                delayStart={0.05}
+                wordStagger={0.042}
+                text="Resolve tickets cleanly without double-paying a cent"
+                className="editorial-heading text-[22px] text-ink sm:text-[25px]"
+              />
               <p className="text-xs leading-relaxed text-ink-secondary">
                 Every policy rule, integer-cent calculation, and human approval fence runs in
                 deterministic backend code. Pick a live scenario below or ask about any order.
@@ -399,14 +459,23 @@ export function SupportConsole({
                         <button
                           key={cat}
                           type="button"
+                          aria-pressed={active}
                           onClick={() => setScenarioCategory(cat)}
-                          className={`ops-transition rounded-full px-2.5 py-0.5 text-[10.5px] font-medium backdrop-blur-md ${
+                          className={`relative rounded-full px-2.5 py-0.5 text-[10.5px] font-medium backdrop-blur-md transition-colors ${
                             active
-                              ? 'bg-ink text-white shadow-2xs'
+                              ? 'text-white'
                               : 'bg-panel/76 text-ink-secondary hover:bg-panel hover:text-ink'
                           }`}
                         >
-                          {cat}
+                          {active && (
+                            <motion.span
+                              layoutId="console-scenario-cat"
+                              transition={UXD_SPRING}
+                              aria-hidden="true"
+                              className="absolute inset-0 rounded-full bg-ink shadow-2xs"
+                            />
+                          )}
+                          <span className="relative z-10">{cat}</span>
                         </button>
                       );
                     })}
@@ -429,18 +498,23 @@ export function SupportConsole({
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {visiblePresets.map((preset) => (
-                      <button
+                    {visiblePresets.map((preset, idx) => (
+                      <motion.button
                         key={preset.id}
                         type="button"
                         disabled={sending || !providerConfigured}
+                        initial={{ opacity: 0, y: 12, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        whileHover={{ y: -2.5 }}
+                        whileTap={{ scale: 0.975 }}
+                        transition={{ duration: 0.36, delay: idx * 0.045, ease: QCLAY_EASE }}
                         title={
                           providerConfigured
                             ? preset.prompt
                             : 'Configure an LLM API key in .env to run live AI chat scenarios, or use Direct Ops (Zero-AI).'
                         }
                         onClick={() => onRunPreset(preset)}
-                        className="orbit-glass ops-card-lift group flex w-full flex-col justify-between rounded-xl px-3.5 py-3 text-left disabled:opacity-55"
+                        className="uxd-tactile-shell group flex w-full flex-col justify-between rounded-xl px-3.5 py-3 text-left disabled:opacity-55"
                       >
                         <div className="flex w-full items-start justify-between gap-2">
                           <span className="text-[12.5px] leading-snug font-semibold tracking-[-0.01em] text-ink">
@@ -468,13 +542,13 @@ export function SupportConsole({
                         <p className="mt-1 text-[11.5px] leading-relaxed text-ink-secondary">
                           {preset.description}
                         </p>
-                      </button>
+                      </motion.button>
                     ))}
                   </div>
                 )}
               </div>
             </div>
-          </div>
+          </motion.div>
         ) : (
           <div className="space-y-4">
             {activeSession.messages.map((msg) => {
@@ -490,8 +564,14 @@ export function SupportConsole({
 
               if (msg.role === 'user') {
                 return (
-                  <article key={msg.id} className="animate-ops-reveal flex flex-col items-end">
-                    <div className="w-full max-w-[88%] rounded-2xl rounded-br-sm border border-rule bg-ink px-4 py-3 text-white shadow-xs">
+                  <motion.article
+                    key={msg.id}
+                    initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={UXD_SPRING}
+                    className="flex flex-col items-end"
+                  >
+                    <div className="uxd-pill-dark w-full max-w-[88%] rounded-2xl rounded-br-sm border border-rule/30 px-4 py-3 text-white">
                       <div className="mb-1 flex items-center justify-between gap-2 text-[11px] text-white/65">
                         <span className="font-medium text-white/90">
                           {msg.presetLabel ? `Scenario · ${msg.presetLabel}` : 'Customer inquiry'}
@@ -504,18 +584,21 @@ export function SupportConsole({
                         {msg.text}
                       </p>
                     </div>
-                  </article>
+                  </motion.article>
                 );
               }
 
               return (
-                <article
+                <motion.article
                   key={msg.id}
-                  className="animate-ops-reveal space-y-2.5 rounded-2xl border border-rule bg-panel p-4 shadow-[0_4px_20px_-14px_rgba(17,17,19,0.16)]"
+                  initial={{ opacity: 0, y: 14, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={UXD_SPRING}
+                  className="uxd-tactile-shell space-y-2.5 rounded-2xl p-4"
                 >
                   {/* Turn Header */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule/70 pb-2">
-                    <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2 border-b border-rule/70 pb-2">
+                    <div className="flex flex-wrap items-start gap-2">
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
                         <span className="h-1.5 w-1.5 rounded-full bg-iris" />
                         OpsLedger Agent
@@ -666,38 +749,49 @@ export function SupportConsole({
                       {msg.usdCost !== undefined && <span>{formatUsd(msg.usdCost)}</span>}
                     </div>
                     {msg.traceId && (
-                      <button
+                      <motion.button
                         type="button"
+                        whileTap={{ scale: 0.95 }}
+                        transition={UXD_SPRING_SNAPPY}
                         onClick={() => onInspectTrace(msg.traceId!)}
-                        className="ops-transition inline-flex items-center gap-1 font-sans text-xs font-medium text-iris hover:underline"
+                        className="inline-flex items-center gap-1 font-sans text-xs font-medium text-iris hover:underline"
                       >
                         <Activity className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Inspect trace waterfall</span>
-                      </button>
+                      </motion.button>
                     )}
                   </div>
-                </article>
+                </motion.article>
               );
             })}
 
-            {/* Honest Indeterminate In-Flight Status (no simulated stage transitions) */}
-            {sending && (
-              <div
-                role="status"
-                aria-live="polite"
-                className="animate-ops-reveal rounded-2xl border border-iris-border bg-iris-bg/60 px-4 py-3 text-xs text-ink"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-semibold text-iris">
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-iris" />
-                    <span>Running server pipeline (retrieval, security guard, tools &amp; grounding)…</span>
+            {/* Honest Indeterminate In-Flight Status */}
+            <AnimatePresence>
+              {sending && (
+                <motion.div
+                  key="console-in-flight"
+                  initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                  transition={UXD_SPRING}
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-2xl border border-iris-border bg-iris-bg/65 px-4 py-3 text-xs text-ink"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 font-semibold text-iris">
+                      <span className="h-2 w-2 animate-pulse rounded-full bg-iris" />
+                      <span>
+                        Running server pipeline (retrieval, security guard, tools &amp; grounding)…
+                      </span>
+                    </div>
+                    <span className="font-mono text-[11px] tabular-nums text-ink-muted">
+                      {sendingElapsedSec.toFixed(1)}s
+                    </span>
                   </div>
-                  <span className="font-mono text-[11px] tabular-nums text-ink-muted">
-                    {sendingElapsedSec.toFixed(1)}s
-                  </span>
-                </div>
-              </div>
-            )}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <div ref={timelineEndRef} />
           </div>
@@ -738,15 +832,18 @@ export function SupportConsole({
               className="block w-full resize-none bg-transparent px-2.5 py-1.5 text-[13.5px] leading-snug text-ink placeholder:text-ink-muted focus:outline-none disabled:opacity-60"
             />
           </div>
-          <button
+          <motion.button
             type="submit"
             disabled={sending || !providerConfigured || draft.trim().length === 0}
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.94 }}
+            transition={UXD_SPRING_SNAPPY}
             aria-label="Send message"
-            className="ops-transition inline-flex h-10 min-w-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-ink px-3.5 text-xs font-semibold text-white hover:bg-action-hover active:scale-[0.97] disabled:bg-inset disabled:text-ink-muted"
+            className="uxd-pill-dark inline-flex h-10 min-w-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold text-white disabled:bg-inset disabled:bg-none disabled:text-ink-muted disabled:shadow-none"
           >
             <Send className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">Send</span>
-          </button>
+            <span className="hidden sm:inline">{sending ? 'Sending…' : 'Send'}</span>
+          </motion.button>
         </div>
         <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-ink-muted">
           <span>

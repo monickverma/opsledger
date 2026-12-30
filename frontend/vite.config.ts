@@ -25,6 +25,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           icons: ['lucide-react'],
+          motion: ['motion', 'lenis'],
         },
       },
     },

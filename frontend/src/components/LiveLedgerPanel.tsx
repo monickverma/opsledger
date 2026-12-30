@@ -1,9 +1,9 @@
 import { Fragment, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   AlertOctagon,
   AlertTriangle,
   CheckCircle2,
-  ChevronDown,
   ChevronRight,
   Download,
   FileText,
@@ -30,6 +30,8 @@ import {
   parseJsonSafe,
   shortHash,
 } from '../lib/format';
+import { QCLAY_EASE, UXD_SPRING, UXD_SPRING_SNAPPY } from '../lib/motion';
+import { BloomCheckmark } from './MotionPrimitives';
 
 export type LedgerSubTab = 'orders' | 'shipments' | 'refunds' | 'escalations' | 'audit_ledger';
 
@@ -276,27 +278,35 @@ export function LiveLedgerPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
-      {/* Sub-navigation pills & compact toolbar */}
+      {/* Sub-navigation pills with sliding spring indicator & compact toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule bg-canvas px-3.5 py-2">
         <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Database tables">
           {subTabs.map((tab) => {
             const active = activeSubTab === tab.id;
             return (
-              <button
+              <motion.button
                 key={tab.id}
                 type="button"
                 role="tab"
                 aria-selected={active}
+                whileTap={{ scale: 0.95 }}
+                transition={UXD_SPRING_SNAPPY}
                 onClick={() => handleTabSwitch(tab.id)}
-                className={`ops-transition inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
-                  active
-                    ? 'border-ink bg-ink text-white shadow-2xs'
-                    : 'border-transparent bg-transparent text-ink-secondary hover:border-rule hover:bg-panel hover:text-ink'
+                className={`relative inline-flex min-h-[32px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                  active ? 'text-white' : 'text-ink-secondary hover:text-ink'
                 }`}
               >
-                <span>{tab.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="ledger-subtab-pill"
+                    transition={UXD_SPRING}
+                    aria-hidden="true"
+                    className="uxd-pill-dark absolute inset-0 rounded-full"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
                 <span
-                  className={`font-mono text-[11px] tabular-nums ${
+                  className={`relative z-10 font-mono text-[11px] tabular-nums ${
                     tab.alert
                       ? active
                         ? 'font-semibold text-chaos-border'
@@ -308,7 +318,7 @@ export function LiveLedgerPanel({
                 >
                   {tab.count}
                 </span>
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -331,25 +341,31 @@ export function LiveLedgerPanel({
               className="w-full rounded-full border border-rule-strong bg-panel py-1 pr-2.5 pl-7 text-xs text-ink placeholder:text-ink-muted"
             />
           </div>
-          <button
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.94 }}
+            transition={UXD_SPRING_SNAPPY}
             onClick={handleExportCurrentCsv}
             disabled={activeCount === 0}
             title="Export current view as RFC 4180 CSV"
-            className="ops-transition inline-flex min-h-[30px] items-center gap-1 rounded-full border border-rule-strong bg-panel px-2.5 py-1 text-xs font-medium text-ink hover:bg-inset disabled:opacity-45"
+            className="inline-flex min-h-[30px] items-center gap-1 rounded-full border border-rule-strong bg-panel px-2.5 py-1 text-xs font-medium text-ink shadow-2xs transition-colors hover:bg-inset disabled:opacity-45"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">CSV</span>
-          </button>
-          <button
+          </motion.button>
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.94 }}
+            transition={UXD_SPRING_SNAPPY}
             onClick={() => void api.downloadAuditPdf()}
             title="Download Cryptographic Settlement & Audit Report PDF"
-            className="ops-transition inline-flex min-h-[30px] items-center gap-1 rounded-full border border-rule-strong bg-panel px-2.5 py-1 text-xs font-medium text-ink hover:bg-inset"
+            className="inline-flex min-h-[30px] items-center gap-1 rounded-full border border-rule-strong bg-panel px-2.5 py-1 text-xs font-medium text-ink shadow-2xs transition-colors hover:bg-inset"
           >
             <FileText className="h-3.5 w-3.5 text-iris" aria-hidden="true" />
             <span className="hidden sm:inline">Audit PDF</span>
-          </button>
+          </motion.button>
         </div>
       </div>
 
@@ -379,20 +395,27 @@ export function LiveLedgerPanel({
         </div>
       )}
 
-      {/* Hash-Chained Audit Ledger Verification Controls */}
+      {/* Hash-Chained Audit Ledger Verification Controls (with BloomCheckmark when verified) */}
       {activeSubTab === 'audit_ledger' && (
-        <div
+        <motion.div
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, ease: QCLAY_EASE }}
           className={`flex flex-wrap items-center justify-between gap-2.5 border-b px-3.5 py-2.5 text-xs ${
             ledgerValid
               ? 'border-verify-border bg-verify-bg/60'
               : 'border-danger-border bg-danger-bg'
           }`}
         >
-          <div className="flex items-start gap-2">
+          <div className="flex items-center gap-2.5">
             {ledgerValid ? (
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-verify" aria-hidden="true" />
+              ledgerVerifyResult?.valid ? (
+                <BloomCheckmark key={ledgerVerifyResult.checked_entries} tone="verify" size="sm" />
+              ) : (
+                <ShieldCheck className="h-4 w-4 shrink-0 text-verify" aria-hidden="true" />
+              )
             ) : (
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
+              <ShieldAlert className="h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
             )}
             <div>
               <div className={`font-semibold ${ledgerValid ? 'text-verify' : 'text-danger'}`}>
@@ -409,30 +432,42 @@ export function LiveLedgerPanel({
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <motion.button
               type="button"
               disabled={busyLedgerAction !== null}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.94 }}
+              transition={UXD_SPRING_SNAPPY}
               onClick={onVerifyLedger}
-              className="ops-transition inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-verify bg-verify px-3 py-1 text-xs font-semibold text-white hover:bg-verify/90 active:scale-[0.98] disabled:opacity-50"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-verify bg-verify px-3.5 py-1 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-verify/90 disabled:opacity-50"
             >
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{busyLedgerAction === 'verify' ? 'Verifying…' : 'Verify Chain'}</span>
-            </button>
-            <button
+            </motion.button>
+            <motion.button
               type="button"
               disabled={busyLedgerAction !== null || auditLedger.length === 0}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.94 }}
+              transition={UXD_SPRING_SNAPPY}
               onClick={onTamperDemo}
-              className="ops-transition inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-danger bg-panel px-3 py-1 text-xs font-semibold text-danger hover:bg-danger hover:text-white active:scale-[0.98] disabled:opacity-50"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-danger bg-panel px-3.5 py-1 text-xs font-semibold text-danger transition-colors hover:bg-danger hover:text-white disabled:opacity-50"
             >
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{busyLedgerAction === 'tamper' ? 'Tampering…' : 'Tamper Test'}</span>
-            </button>
+            </motion.button>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* Main Scrollable Table Box */}
-      <div className="min-h-0 flex-1 overflow-auto ops-scroll">
+      <motion.div
+        key={activeSubTab}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.24, ease: QCLAY_EASE }}
+        className="min-h-0 flex-1 overflow-auto ops-scroll"
+      >
         {loading && !state ? (
           <div className="space-y-2 p-4">
             {Array.from({ length: 8 }).map((_, i) => (
@@ -483,11 +518,13 @@ export function LiveLedgerPanel({
                             aria-label={`Inspect order ${order.order_id}`}
                             className="flex h-6 w-6 items-center justify-center text-ink-muted hover:text-ink"
                           >
-                            {isExpanded ? (
-                              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                            ) : (
+                            <motion.span
+                              animate={{ rotate: isExpanded ? 90 : 0 }}
+                              transition={UXD_SPRING_SNAPPY}
+                              className="inline-flex"
+                            >
                               <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                            )}
+                            </motion.span>
                           </button>
                         </td>
                         <td className="px-2.5 py-2">
@@ -740,11 +777,13 @@ export function LiveLedgerPanel({
                             aria-label={`Inspect escalation ${e.escalation_id}`}
                             className="flex h-6 w-6 items-center justify-center text-ink-muted hover:text-ink"
                           >
-                            {isExpanded ? (
-                              <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                            ) : (
+                            <motion.span
+                              animate={{ rotate: isExpanded ? 90 : 0 }}
+                              transition={UXD_SPRING_SNAPPY}
+                              className="inline-flex"
+                            >
                               <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                            )}
+                            </motion.span>
                           </button>
                         </td>
                         <td className="px-2.5 py-2 font-mono font-semibold text-ink">
@@ -827,11 +866,13 @@ export function LiveLedgerPanel({
                           aria-label={`Inspect audit ledger sequence ${row.seq}`}
                           className="flex h-6 w-6 items-center justify-center text-ink-muted hover:text-ink"
                         >
-                          {isExpanded ? (
-                            <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                          ) : (
+                          <motion.span
+                            animate={{ rotate: isExpanded ? 90 : 0 }}
+                            transition={UXD_SPRING_SNAPPY}
+                            className="inline-flex"
+                          >
                             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          )}
+                          </motion.span>
                         </button>
                       </td>
                       <td className="px-2.5 py-2 font-mono font-semibold tabular-nums text-ink">
@@ -904,7 +945,7 @@ export function LiveLedgerPanel({
             </tbody>
           </table>
         )}
-      </div>
+      </motion.div>
 
       {/* Pagination Footer */}
       <div className="flex items-center justify-between border-t border-rule bg-canvas px-3.5 py-2 text-xs text-ink-muted">
@@ -913,25 +954,29 @@ export function LiveLedgerPanel({
           {Math.min(startIdx + PAGE_SIZE, activeCount)} of {activeCount}
         </span>
         <div className="flex items-center gap-1.5">
-          <button
+          <motion.button
             type="button"
             disabled={safePage <= 1}
+            whileTap={{ scale: 0.94 }}
+            transition={UXD_SPRING_SNAPPY}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="ops-transition border border-rule-strong bg-panel px-2.5 py-1 text-xs font-medium text-ink hover:bg-inset disabled:opacity-40"
+            className="rounded-full border border-rule-strong bg-panel px-3 py-1 text-xs font-medium text-ink transition-colors hover:bg-inset disabled:opacity-40"
           >
             Previous
-          </button>
+          </motion.button>
           <span className="px-1.5 font-mono tabular-nums">
             {safePage}/{totalPages}
           </span>
-          <button
+          <motion.button
             type="button"
             disabled={safePage >= totalPages}
+            whileTap={{ scale: 0.94 }}
+            transition={UXD_SPRING_SNAPPY}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="ops-transition border border-rule-strong bg-panel px-2.5 py-1 text-xs font-medium text-ink hover:bg-inset disabled:opacity-40"
+            className="rounded-full border border-rule-strong bg-panel px-3 py-1 text-xs font-medium text-ink transition-colors hover:bg-inset disabled:opacity-40"
           >
             Next
-          </button>
+          </motion.button>
         </div>
       </div>
     </div>

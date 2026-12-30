@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   AlertTriangle,
   Check,
   CheckCircle2,
   Copy,
+  Eye,
+  EyeOff,
   FileWarning,
   GitCompareArrows,
   Lock,
@@ -15,6 +18,8 @@ import {
 } from 'lucide-react';
 import type { CitationItem, ConfirmResponse, ProposalRow } from '../types/api';
 import { formatCents, formatDateTime, formatMs, humanizeLabel, shortHash } from '../lib/format';
+import { UXD_SPRING, UXD_SPRING_SNAPPY } from '../lib/motion';
+import { BloomCheckmark, RollingCents } from './MotionPrimitives';
 
 interface ProposalSlipCardProps {
   proposal: ProposalRow;
@@ -107,8 +112,13 @@ export function ProposalSlipCard({
   const [copiedKey, setCopiedKey] = useState(false);
   const [showRejectInput, setShowRejectInput] = useState(false);
   const [rejectReasonInput, setRejectReasonInput] = useState('');
+  const [privacyBlurred, setPrivacyBlurred] = useState(false);
 
   const isPending = proposal.status === 'pending_approval' && !result && !rejectedReason;
+  const isSuccessResult =
+    result?.status === 'succeeded' ||
+    result?.status === 'reconciled' ||
+    result?.status === 'deduplicated';
 
   const handleCopyIdemKey = async () => {
     try {
@@ -180,27 +190,51 @@ export function ProposalSlipCard({
         </div>
       </div>
 
-      {/* Immutable Backend-Computed Financial Figures */}
+      {/* Immutable Backend-Computed Financial Figures (uxdamini rolling odometer + privacy blur) */}
       <div className="px-3.5 py-3">
+        <div className="mb-2 flex items-center justify-end">
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.92 }}
+            transition={UXD_SPRING_SNAPPY}
+            onClick={() => setPrivacyBlurred((prev) => !prev)}
+            aria-pressed={privacyBlurred}
+            className="inline-flex items-center gap-1 rounded-full border border-rule bg-canvas px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary transition-colors hover:border-rule-strong hover:text-ink"
+          >
+            {privacyBlurred ? (
+              <>
+                <EyeOff className="h-3 w-3" aria-hidden="true" />
+                <span>Show amounts</span>
+              </>
+            ) : (
+              <>
+                <Eye className="h-3 w-3" aria-hidden="true" />
+                <span>Hide amounts</span>
+              </>
+            )}
+          </motion.button>
+        </div>
+
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="border border-rule bg-canvas px-3 py-2">
+          <div className="uxd-inner-card rounded-xl px-3 py-2.5">
             <div className="text-[11px] text-ink-muted">Order subtotal</div>
-            <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-ink">
-              {formatCents(proposal.subtotal_cents)}
+            <div className="mt-0.5 font-mono text-sm font-semibold text-ink">
+              <RollingCents cents={proposal.subtotal_cents} blurred={privacyBlurred} />
             </div>
           </div>
-          <div className="border border-rule bg-canvas px-3 py-2">
+          <div className="uxd-inner-card rounded-xl px-3 py-2.5">
             <div className="text-[11px] text-ink-muted">Restocking fee</div>
-            <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-ink">
-              {proposal.restocking_fee_cents > 0
-                ? `-${formatCents(proposal.restocking_fee_cents)}`
-                : formatCents(0)}
+            <div className="mt-0.5 font-mono text-sm font-semibold text-ink">
+              <RollingCents
+                cents={proposal.restocking_fee_cents > 0 ? -proposal.restocking_fee_cents : 0}
+                blurred={privacyBlurred}
+              />
             </div>
           </div>
-          <div className="border border-verify-border bg-verify-bg/70 px-3 py-2">
+          <div className="rounded-xl border border-verify-border bg-verify-bg/75 px-3 py-2.5">
             <div className="text-[11px] font-medium text-verify">Net refund (server-computed)</div>
-            <div className="mt-0.5 font-mono text-base font-bold tabular-nums text-verify">
-              {formatCents(proposal.net_refund_cents)}
+            <div className="mt-0.5 font-mono text-base font-bold text-verify">
+              <RollingCents cents={proposal.net_refund_cents} blurred={privacyBlurred} />
             </div>
           </div>
         </div>
@@ -285,53 +319,65 @@ export function ProposalSlipCard({
           </p>
         )}
 
-        {/* Active Execution Progress */}
+        {/* Active Execution Progress (uxdamini Processing… pill) */}
         {isBusy && (
-          <div
+          <motion.div
+            initial={{ opacity: 0, y: 6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={UXD_SPRING_SNAPPY}
             role="status"
-            className="mt-3 flex items-center gap-2.5 border border-action-border bg-action-bg px-3 py-2 text-xs text-action"
+            className="mt-3 flex items-center gap-2.5 rounded-xl border border-action-border bg-action-bg px-3.5 py-2.5 text-xs text-action"
           >
             <RefreshCw className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
             <span>
               {busyMode === 'double_click'
-                ? 'Firing two concurrent confirmation requests against the atomic claim lock and database unique index…'
+                ? 'Processing 2× concurrent requests against atomic claim lock & unique SQL index…'
                 : busyMode === 'reject'
-                  ? 'Recording rejection and sealing audit ledger entry…'
-                  : 'Acquiring atomic proposal lock, re-validating policy engine, and executing gateway saga…'}
+                  ? 'Processing rejection & sealing SHA-256 audit ledger entry…'
+                  : 'Processing… Acquiring atomic lock, re-validating policy, and settling saga…'}
             </span>
-          </div>
+          </motion.div>
         )}
 
         {/* Action Controls (only while pending) */}
         {isPending && !isBusy && (
           <div className="mt-3.5 space-y-2 border-t border-rule pt-3">
             <div className="flex flex-wrap items-center gap-2">
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ y: -1.5 }}
+                whileTap={{ scale: 0.96 }}
+                transition={UXD_SPRING_SNAPPY}
                 onClick={() => onConfirm(proposal.proposal_id, false)}
-                className="ops-transition inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-verify bg-verify px-4 py-1.5 text-xs font-semibold text-white hover:bg-verify/90 active:scale-[0.98]"
+                className="uxd-pill-dark inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold text-white"
               >
                 <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Confirm &amp; Execute Refund</span>
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ y: -1.5 }}
+                whileTap={{ scale: 0.96 }}
+                transition={UXD_SPRING_SNAPPY}
                 onClick={() => onConfirm(proposal.proposal_id, true)}
-                className="ops-transition inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-rule-strong bg-panel px-4 py-1.5 text-xs font-semibold text-ink hover:bg-inset active:scale-[0.98]"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-rule-strong bg-panel px-4 py-1.5 text-xs font-semibold text-ink shadow-2xs transition-colors hover:bg-inset"
               >
                 <GitCompareArrows className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Test Double-Click Race (2× Concurrent)</span>
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.96 }}
+                transition={UXD_SPRING_SNAPPY}
                 onClick={() => setShowRejectInput((prev) => !prev)}
-                className="ops-transition inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-danger-border bg-panel px-3.5 py-1.5 text-xs font-medium text-danger hover:bg-danger-bg active:scale-[0.98]"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-danger-border bg-panel px-3.5 py-1.5 text-xs font-medium text-danger transition-colors hover:bg-danger-bg"
               >
                 <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Reject</span>
-              </button>
+              </motion.button>
             </div>
 
             {showRejectInput && (
@@ -377,24 +423,53 @@ export function ProposalSlipCard({
           </div>
         )}
 
-        {/* Execution Receipt & Telemetry */}
+        {/* Execution Receipt & Telemetry (uxdamini Checkmark Bloom + Confetti Burst on success) */}
         {result && (
-          <div className="animate-ops-reveal mt-3.5 space-y-2.5 border-t border-rule pt-3">
-            {(() => {
-              const style = outcomeStyles(result.status);
-              const Icon = style.icon;
-              return (
-                <div className={`flex items-start gap-2 border px-3 py-2 text-xs ${style.border} ${style.bg}`}>
-                  <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${style.text}`} aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <div className={`font-semibold ${style.text}`}>
-                      {humanizeLabel(result.status)}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={UXD_SPRING}
+            className="mt-3.5 space-y-3 border-t border-rule pt-4"
+          >
+            {isSuccessResult ? (
+              <div className="flex flex-col items-center rounded-2xl border border-verify-border/70 bg-gradient-to-b from-verify-bg/60 to-panel px-4 py-5 text-center">
+                <BloomCheckmark tone="ink" size="lg" />
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ ...UXD_SPRING_SNAPPY, delay: 0.16 }}
+                  className="mt-3 font-mono text-xl font-bold text-ink"
+                >
+                  {formatCents(proposal.net_refund_cents)} settled
+                </motion.div>
+                <motion.p
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ ...UXD_SPRING_SNAPPY, delay: 0.22 }}
+                  className="mt-1 max-w-[46ch] text-xs leading-relaxed text-ink-secondary"
+                >
+                  {result.message}
+                </motion.p>
+              </div>
+            ) : (
+              (() => {
+                const style = outcomeStyles(result.status);
+                const Icon = style.icon;
+                return (
+                  <div
+                    className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-xs ${style.border} ${style.bg}`}
+                  >
+                    <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${style.text}`} aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <div className={`font-semibold ${style.text}`}>
+                        {humanizeLabel(result.status)}
+                      </div>
+                      <p className="mt-0.5 leading-relaxed text-ink-secondary">{result.message}</p>
                     </div>
-                    <p className="mt-0.5 leading-relaxed text-ink-secondary">{result.message}</p>
                   </div>
-                </div>
-              );
-            })()}
+                );
+              })()
+            )}
 
             {/* Side-by-Side Concurrent Race Proof */}
             {result.concurrent_results && result.concurrent_results.length > 0 && (
@@ -522,7 +597,7 @@ export function ProposalSlipCard({
                 </dl>
               </div>
             )}
-          </div>
+          </motion.div>
         )}
       </div>
     </div>
@@ -532,6 +607,7 @@ export function ProposalSlipCard({
 interface ProposalApprovalModalProps {
   proposal: ProposalRow | null;
   citations?: CitationItem[];
+  escapeDisabled?: boolean;
   result?: ConfirmResponse | null;
   rejectedReason?: string | null;
   isBusy: boolean;
@@ -545,6 +621,7 @@ interface ProposalApprovalModalProps {
 export function ProposalApprovalModal({
   proposal,
   citations,
+  escapeDisabled = false,
   result,
   rejectedReason,
   isBusy,
@@ -555,7 +632,7 @@ export function ProposalApprovalModal({
   onClose,
 }: ProposalApprovalModalProps) {
   useEffect(() => {
-    if (!proposal) {
+    if (!proposal || escapeDisabled) {
       return;
     }
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -570,70 +647,88 @@ export function ProposalApprovalModal({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [proposal, onClose]);
-
-  if (!proposal) {
-    return null;
-  }
+  }, [proposal, escapeDisabled, onClose]);
 
   return (
-    <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-ink/40 p-3 backdrop-blur-[1px] sm:p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="approval-modal-heading"
-      onClick={onClose}
-    >
-      <div
-        className="animate-ops-reveal max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-rule-strong bg-canvas shadow-2xl ops-scroll"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between gap-3 border-b border-rule-strong bg-panel px-4 py-3">
-          <div>
-            <h2 id="approval-modal-heading" className="text-sm font-semibold text-ink">
-              Human Sign-Off Required Before Money Moves
-            </h2>
-            <p className="mt-0.5 text-xs text-ink-muted">
-              The language model cannot supply refund amounts or trigger settlement. Confirming below
-              executes the server-computed proposal directly against the payment gateway.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Minimize approval modal to chat timeline"
-            className="ops-transition flex h-8 w-8 shrink-0 items-center justify-center border border-transparent text-ink-muted hover:border-rule hover:bg-inset hover:text-ink"
+    <AnimatePresence>
+      {proposal && (
+        <motion.div
+          key="proposal-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.22 }}
+          className="fixed inset-0 z-40 flex items-center justify-center bg-ink/35 p-3 backdrop-blur-md sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="approval-modal-heading"
+          onClick={onClose}
+        >
+          <motion.div
+            key="proposal-modal-sheet"
+            initial={{ opacity: 0, scale: 0.91, y: 22 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: 14 }}
+            transition={UXD_SPRING}
+            data-lenis-prevent
+            className="uxd-tactile-shell max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl ops-scroll"
+            onClick={(e) => e.stopPropagation()}
           >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
+            <div className="flex items-center justify-between gap-3 border-b border-rule/80 bg-panel/90 px-5 py-3.5">
+              <div>
+                <h2 id="approval-modal-heading" className="text-sm font-semibold text-ink">
+                  Human Sign-Off Required Before Money Moves
+                </h2>
+                <p className="mt-0.5 text-xs text-ink-muted">
+                  The language model cannot supply refund amounts or trigger settlement. Confirming
+                  below executes the server-computed proposal directly against the payment gateway.
+                </p>
+              </div>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.9 }}
+                transition={UXD_SPRING_SNAPPY}
+                onClick={onClose}
+                aria-label="Minimize approval modal to chat timeline"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-rule bg-canvas text-ink-muted transition-colors hover:border-rule-strong hover:bg-inset hover:text-ink"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </motion.button>
+            </div>
 
-        <div className="p-4">
-          <ProposalSlipCard
-            proposal={proposal}
-            citations={citations}
-            result={result}
-            rejectedReason={rejectedReason}
-            isBusy={isBusy}
-            busyMode={busyMode}
-            inModal
-            onConfirm={onConfirm}
-            onReject={onReject}
-            onSelectCitation={onSelectCitation}
-          />
-        </div>
+            <div className="p-4 sm:p-5">
+              <ProposalSlipCard
+                proposal={proposal}
+                citations={citations}
+                result={result}
+                rejectedReason={rejectedReason}
+                isBusy={isBusy}
+                busyMode={busyMode}
+                inModal
+                onConfirm={onConfirm}
+                onReject={onReject}
+                onSelectCitation={onSelectCitation}
+              />
+            </div>
 
-        <div className="flex items-center justify-between border-t border-rule bg-panel px-4 py-2.5 text-xs text-ink-muted">
-          <span>Fenced to order state v{proposal.order_state_version} and policy hash {shortHash(proposal.policy_hash, 10)}</span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="ops-transition rounded-full border border-rule-strong bg-panel px-3.5 py-1.5 font-medium text-ink hover:bg-inset"
-          >
-            {result || rejectedReason ? 'Done' : 'Minimize to chat'}
-          </button>
-        </div>
-      </div>
-    </div>
+            <div className="flex items-center justify-between border-t border-rule/80 bg-panel/90 px-5 py-3 text-xs text-ink-muted">
+              <span>
+                Fenced to order state v{proposal.order_state_version} and policy hash{' '}
+                {shortHash(proposal.policy_hash, 10)}
+              </span>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.95 }}
+                transition={UXD_SPRING_SNAPPY}
+                onClick={onClose}
+                className="rounded-full border border-rule-strong bg-panel px-4 py-1.5 font-medium text-ink transition-colors hover:bg-inset"
+              >
+                {result || rejectedReason ? 'Back to overview' : 'Minimize to chat'}
+              </motion.button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

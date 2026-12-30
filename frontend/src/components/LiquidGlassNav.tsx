@@ -127,6 +127,7 @@ export function LiquidGlassNav<T extends string>({
     if (!track || !btn) return null;
     const trackRect = track.getBoundingClientRect();
     const btnRect = btn.getBoundingClientRect();
+    if (trackRect.width <= 0 || btnRect.width <= 0) return null;
     return {
       x: btnRect.left - trackRect.left,
       w: btnRect.width,
@@ -280,19 +281,33 @@ export function LiquidGlassNav<T extends string>({
 
     sync(!measured);
 
+    // Re-measure cleanly once webfonts finish loading (prevents 6–8px initial offset)
+    let cancelled = false;
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (!cancelled) sync(true);
+      });
+    }
+
     const track = trackRef.current;
-    if (!track) return;
+    if (!track) {
+      return () => {
+        cancelled = true;
+      };
+    }
     let firstResize = true;
     const ro = new ResizeObserver(() => {
-      if (firstResize) {
+      if (firstResize && measured && animRef.current.w > 0) {
         firstResize = false;
         return;
       }
+      firstResize = false;
       sync(true);
     });
     ro.observe(track);
 
     return () => {
+      cancelled = true;
       ro.disconnect();
     };
   }, [activeId, itemsSignature, measured, getTabMetrics, applyLensDom, startLoop]);

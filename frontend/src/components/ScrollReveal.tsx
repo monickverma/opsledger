@@ -1,70 +1,68 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { easeOutExpo, prefersReducedMotion } from '../lib/motion';
+import { type ReactNode } from 'react';
+import { motion } from 'motion/react';
+import { QCLAY_EASE, UXD_SPRING_SOFT, VIEWPORT_ONCE, prefersReducedMotion } from '../lib/motion';
+import { RollingMetric } from './MotionPrimitives';
 
 interface ScrollRevealProps {
   children: ReactNode;
   className?: string;
   delayMs?: number;
-  variant?: 'up' | 'scale' | 'soft';
+  variant?: 'up' | 'scale' | 'soft' | 'pop';
   distancePx?: number;
 }
 
 /**
- * Scroll-triggered in-place reveal using Remotion's critically-damped `cubic-bezier(0.16, 1, 0.3, 1)` curve.
- * Elements glide cleanly into their resting geometry when entering the viewport, with zero layout shift.
+ * Scroll-triggered entrance driven by measured QClay / uxdamini spring curves.
+ * Cleanly glides and pops elements into place with zero layout shift.
  */
 export function ScrollReveal({
   children,
   className = '',
   delayMs = 0,
   variant = 'up',
-  distancePx = 26,
+  distancePx = 28,
 }: ScrollRevealProps) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(() => prefersReducedMotion());
+  if (prefersReducedMotion()) {
+    return <div className={className}>{children}</div>;
+  }
 
-  useEffect(() => {
-    if (visible) return;
-    const node = ref.current;
-    if (!node) return;
+  const delay = delayMs / 1000;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+  if (variant === 'pop') {
+    return (
+      <motion.div
+        className={className}
+        initial={{ opacity: 0, y: distancePx, scale: 0.94 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={VIEWPORT_ONCE}
+        transition={{ ...UXD_SPRING_SOFT, delay }}
+      >
+        {children}
+      </motion.div>
     );
+  }
 
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [visible]);
-
-  const hiddenTransform =
+  const initial =
     variant === 'scale'
-      ? `translate3d(0, ${Math.round(distancePx * 0.7)}px, 0) scale(0.955)`
+      ? { opacity: 0, y: Math.round(distancePx * 0.8), scale: 0.95 }
       : variant === 'soft'
-        ? `translate3d(0, ${Math.round(distancePx * 0.5)}px, 0)`
-        : `translate3d(0, ${distancePx}px, 0) scale(0.988)`;
+        ? { opacity: 0, y: Math.round(distancePx * 0.55) }
+        : { opacity: 0, y: distancePx, scale: 0.985 };
 
   return (
-    <div
-      ref={ref}
+    <motion.div
       className={className}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? 'translate3d(0, 0, 0) scale(1)' : hiddenTransform,
-        filter: visible ? 'blur(0px)' : variant === 'soft' ? 'blur(0px)' : 'blur(4px)',
-        transition: visible
-          ? `opacity 680ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms, transform 760ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms, filter 620ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms`
-          : 'none',
-        willChange: visible ? 'auto' : 'opacity, transform, filter',
+      initial={initial}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={VIEWPORT_ONCE}
+      transition={{
+        duration: variant === 'scale' ? 0.72 : 0.66,
+        delay,
+        ease: QCLAY_EASE,
       }}
     >
       {children}
-    </div>
+    </motion.div>
   );
 }
 
@@ -76,9 +74,6 @@ interface AnimatedCounterProps {
   className?: string;
 }
 
-/**
- * Counts smoothly from 0 -> target in-place using Remotion `easeOutExpo()` when scrolled into view.
- */
 export function AnimatedCounter({
   target,
   prefix = '',
@@ -86,58 +81,13 @@ export function AnimatedCounter({
   durationMs = 880,
   className = '',
 }: AnimatedCounterProps) {
-  const ref = useRef<HTMLSpanElement | null>(null);
-  const [value, setValue] = useState(() => (prefersReducedMotion() ? target : 0));
-  const [started, setStarted] = useState(() => prefersReducedMotion());
-
-  useEffect(() => {
-    if (started) {
-      setValue(target);
-      return;
-    }
-    const node = ref.current;
-    if (!node) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setStarted(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.25 },
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [started, target]);
-
-  useEffect(() => {
-    if (!started || prefersReducedMotion()) {
-      setValue(target);
-      return;
-    }
-    let rafId = 0;
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - t0) / durationMs);
-      const next = Math.round(target * easeOutExpo(p));
-      setValue(next);
-      if (p < 1) {
-        rafId = window.requestAnimationFrame(tick);
-      }
-    };
-    rafId = window.requestAnimationFrame(tick);
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [started, target, durationMs]);
-
   return (
-    <span ref={ref} className={className}>
-      {prefix}
-      {value.toLocaleString()}
-      {suffix}
-    </span>
+    <RollingMetric
+      target={target}
+      prefix={prefix}
+      suffix={suffix}
+      durationMs={durationMs}
+      className={className}
+    />
   );
 }

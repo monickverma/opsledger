@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Activity,
   ArrowRight,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { OrderRow, PresetItem, StatePayload } from '../types/api';
 import { formatCents } from '../lib/format';
+import { UXD_SPRING, UXD_SPRING_SNAPPY } from '../lib/motion';
 
 export type AppView = 'overview' | 'direct-ops' | 'studio' | 'ledger';
 
@@ -67,6 +69,7 @@ export function CommandPalette({
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const itemRefs = useRef<Record<number, HTMLButtonElement | null>>({});
 
   useEffect(() => {
     if (!open) {
@@ -236,6 +239,13 @@ export function CommandPalette({
     setSelectedIndex(0);
   }, [query]);
 
+  const safeSelectedIndex = Math.min(selectedIndex, Math.max(0, filtered.length - 1));
+
+  useEffect(() => {
+    if (!open) return;
+    itemRefs.current[safeSelectedIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [open, safeSelectedIndex]);
+
   useEffect(() => {
     if (!open) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -251,17 +261,15 @@ export function CommandPalette({
         setSelectedIndex((prev) =>
           filtered.length > 0 ? (prev - 1 + filtered.length) % filtered.length : 0,
         );
-      } else if (e.key === 'Enter' && filtered[selectedIndex]) {
+      } else if (e.key === 'Enter' && filtered[safeSelectedIndex]) {
         e.preventDefault();
-        filtered[selectedIndex].run();
+        filtered[safeSelectedIndex].run();
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, filtered, selectedIndex, onClose]);
-
-  if (!open) return null;
+  }, [open, filtered, safeSelectedIndex, onClose]);
 
   const grouped: Array<{
     group: PaletteItem['group'];
@@ -277,107 +285,139 @@ export function CommandPalette({
   });
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-ink/35 px-4 pt-[10vh] backdrop-blur-[4px]"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Quick navigation command palette"
-      onClick={onClose}
-    >
-      <div
-        className="animate-ops-reveal flex max-h-[76vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-rule-strong bg-panel shadow-[0_28px_70px_-24px_rgba(16,17,20,0.4)]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center gap-3 border-b border-rule px-4 py-3.5">
-          <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to a view, order ID (e.g. ORD-INJ-01), or verification tool…"
-            aria-label="Search views, orders, and actions"
-            className="min-w-0 flex-1 bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none"
-          />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close command palette"
-            className="ops-transition flex h-8 w-8 items-center justify-center rounded-full text-ink-muted hover:bg-inset hover:text-ink"
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="palette-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="fixed inset-0 z-50 flex items-start justify-center bg-ink/35 px-4 pt-[10vh] backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Quick navigation command palette"
+          onClick={onClose}
+        >
+          <motion.div
+            key="palette-sheet"
+            initial={{ opacity: 0, scale: 0.93, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 10 }}
+            transition={UXD_SPRING}
+            data-lenis-prevent
+            className="uxd-tactile-shell flex max-h-[76vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl"
+            onClick={(e) => e.stopPropagation()}
           >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto p-2 ops-scroll">
-          {grouped.length === 0 ? (
-            <div className="px-4 py-10 text-center text-xs text-ink-muted">
-              No matching views or orders. Try “Direct Ops”, “ORD-INJ-01”, or “Chaos”.
+            <div className="flex items-center gap-3 border-b border-rule/80 bg-panel/85 px-4 py-3.5">
+              <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Jump to a view, order ID (e.g. ORD-INJ-01), or verification tool…"
+                aria-label="Search views, orders, and actions"
+                className="min-w-0 flex-1 bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none"
+              />
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.9 }}
+                transition={UXD_SPRING_SNAPPY}
+                onClick={onClose}
+                aria-label="Close command palette"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-rule bg-canvas text-ink-muted transition-colors hover:bg-inset hover:text-ink"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </motion.button>
             </div>
-          ) : (
-            grouped.map((sec) => (
-              <div key={sec.group} className="mb-2 last:mb-0">
-                <div className="px-3 py-1.5 text-[11px] font-medium text-ink-muted">{sec.group}</div>
-                <div className="space-y-0.5">
-                  {sec.items.map(({ item, flatIndex }) => {
-                    const Icon = item.icon;
-                    const active = flatIndex === selectedIndex;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onMouseEnter={() => setSelectedIndex(flatIndex)}
-                        onClick={() => {
-                          item.run();
-                          onClose();
-                        }}
-                        className={`ops-transition flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left ${
-                          active ? 'bg-inset text-ink' : 'text-ink-secondary hover:bg-canvas'
-                        }`}
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <span
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
-                              active
-                                ? 'border-rule-strong bg-panel text-ink'
-                                : 'border-rule bg-canvas text-ink-muted'
+
+            <div className="min-h-0 flex-1 overflow-y-auto p-2 ops-scroll">
+              {grouped.length === 0 ? (
+                <div className="px-4 py-10 text-center text-xs text-ink-muted">
+                  No matching views or orders. Try “Direct Ops”, “ORD-INJ-01”, or “Chaos”.
+                </div>
+              ) : (
+                grouped.map((sec) => (
+                  <div key={sec.group} className="mb-2 last:mb-0">
+                    <div className="px-3 py-1.5 text-[11px] font-medium text-ink-muted">
+                      {sec.group}
+                    </div>
+                    <div className="space-y-0.5">
+                      {sec.items.map(({ item, flatIndex }) => {
+                        const Icon = item.icon;
+                        const active = flatIndex === safeSelectedIndex;
+                        return (
+                          <motion.button
+                            key={item.id}
+                            ref={(el) => {
+                              itemRefs.current[flatIndex] = el;
+                            }}
+                            type="button"
+                            whileTap={{ scale: 0.985 }}
+                            transition={UXD_SPRING_SNAPPY}
+                            onMouseEnter={() => setSelectedIndex(flatIndex)}
+                            onClick={() => {
+                              item.run();
+                              onClose();
+                            }}
+                            className={`relative flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-colors ${
+                              active ? 'text-ink' : 'text-ink-secondary'
                             }`}
                           >
-                            <Icon className="h-4 w-4" aria-hidden="true" />
-                          </span>
-                          <div className="min-w-0">
-                            <div className="truncate text-[13px] font-semibold text-ink">
-                              {item.title}
+                            {active && (
+                              <motion.span
+                                layoutId="palette-active-row"
+                                transition={UXD_SPRING}
+                                aria-hidden="true"
+                                className="absolute inset-0 rounded-xl bg-inset/90 shadow-2xs ring-1 ring-rule/80"
+                              />
+                            )}
+                            <div className="relative z-10 flex min-w-0 items-center gap-3">
+                              <span
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                                  active
+                                    ? 'border-rule-strong bg-panel text-ink shadow-2xs'
+                                    : 'border-rule bg-canvas text-ink-muted'
+                                }`}
+                              >
+                                <Icon className="h-4 w-4" aria-hidden="true" />
+                              </span>
+                              <div className="min-w-0">
+                                <div className="truncate text-[13px] font-semibold text-ink">
+                                  {item.title}
+                                </div>
+                                <div className="truncate text-[11.5px] text-ink-muted">
+                                  {item.subtitle}
+                                </div>
+                              </div>
                             </div>
-                            <div className="truncate text-[11.5px] text-ink-muted">
-                              {item.subtitle}
+                            <div className="relative z-10 flex shrink-0 items-center gap-2">
+                              {item.badge && (
+                                <span className="rounded-full border border-rule bg-panel px-2 py-0.5 font-mono text-[10.5px] text-ink-secondary">
+                                  {item.badge}
+                                </span>
+                              )}
+                              {active && (
+                                <ArrowRight className="h-3.5 w-3.5 text-ink" aria-hidden="true" />
+                              )}
                             </div>
-                          </div>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-2">
-                          {item.badge && (
-                            <span className="rounded-full border border-rule bg-panel px-2 py-0.5 font-mono text-[10.5px] text-ink-secondary">
-                              {item.badge}
-                            </span>
-                          )}
-                          {active && (
-                            <ArrowRight className="h-3.5 w-3.5 text-ink" aria-hidden="true" />
-                          )}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
+                          </motion.button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
 
-        <div className="flex items-center justify-between border-t border-rule bg-canvas px-4 py-2 text-[11px] text-ink-muted">
-          <span>↑↓ Navigate · Enter Select · Esc Close</span>
-          <span className="font-mono">⌘K / Ctrl+K</span>
-        </div>
-      </div>
-    </div>
+            <div className="flex items-center justify-between border-t border-rule/80 bg-canvas/85 px-4 py-2 text-[11px] text-ink-muted">
+              <span>↑↓ Navigate · Enter Select · Esc Close</span>
+              <span className="font-mono">⌘K / Ctrl+K</span>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

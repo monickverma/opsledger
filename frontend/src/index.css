@@ -43,7 +43,6 @@
     font-family: var(--font-sans);
     background-color: var(--color-canvas);
     color: var(--color-ink);
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -99,16 +98,54 @@
     text-wrap: balance;
   }
 
-  /* Frosted Gallery Glass Surfaces */
+  /* Frosted Gallery Glass Surfaces (QClay + uxdamini tactile multi-layered depth) */
   .orbit-glass {
-    background: rgba(255, 255, 255, 0.86);
-    backdrop-filter: blur(22px) saturate(145%);
-    -webkit-backdrop-filter: blur(22px) saturate(145%);
-    border: 1px solid rgba(255, 255, 255, 0.78);
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(250, 251, 254, 0.86) 100%
+    );
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.88);
     box-shadow:
-      0 20px 48px -20px rgba(16, 17, 20, 0.18),
-      0 2px 6px rgba(16, 17, 20, 0.05),
-      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      0 24px 54px -22px rgba(16, 17, 20, 0.22),
+      0 4px 12px -4px rgba(16, 17, 20, 0.06),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+      inset 0 -1px 0 rgba(16, 17, 20, 0.04);
+  }
+
+  .uxd-tactile-shell {
+    background: linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(244, 246, 250, 0.82) 100%
+    );
+    backdrop-filter: blur(26px) saturate(145%);
+    -webkit-backdrop-filter: blur(26px) saturate(145%);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      0 30px 68px -28px rgba(16, 17, 20, 0.28),
+      0 6px 18px -6px rgba(16, 17, 20, 0.08),
+      inset 0 1.5px 0 rgba(255, 255, 255, 1),
+      inset 0 -1.5px 2px rgba(16, 17, 20, 0.04);
+  }
+
+  .uxd-inner-card {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(228, 230, 237, 0.85);
+    box-shadow:
+      0 10px 24px -14px rgba(16, 17, 20, 0.14),
+      0 1px 3px rgba(16, 17, 20, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 1);
+  }
+
+  .uxd-pill-dark {
+    background: linear-gradient(180deg, #1b1d23 0%, #0e0f12 100%);
+    box-shadow:
+      0 10px 22px -10px rgba(16, 17, 20, 0.55),
+      0 2px 4px rgba(16, 17, 20, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
   }
 
   .orbit-glass-subtle {
@@ -228,11 +265,15 @@
     background-position: center;
   }
 
-  /* Tactile Transitions (Remotion critically-damped curve) */
+  /* Tactile Transitions (QClay + uxdamini crisp press feedback) */
   .ops-transition {
     transition-property: color, background-color, border-color, opacity, transform, box-shadow;
     transition-duration: 220ms;
-    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  button.ops-transition:active:not(:disabled) {
+    transform: scale(0.972);
   }
 
   .ops-card-lift {
@@ -251,10 +292,6 @@
 
   .animate-ops-reveal {
     animation: ops-reveal 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .animate-hero-stage {
-    animation: hero-stage-in 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   .ops-scroll {
@@ -285,17 +322,6 @@
   from {
     opacity: 0;
     transform: translateY(10px) scale(0.992);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes hero-stage-in {
-  from {
-    opacity: 0;
-    transform: translateY(22px) scale(0.985);
   }
   to {
     opacity: 1;

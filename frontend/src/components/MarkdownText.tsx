@@ -98,7 +98,7 @@ function renderInline(
             key={`${key}-c${cIdx}`}
             type="button"
             onClick={() => onSelectCitation?.(item)}
-            className="ops-transition mx-0.5 inline-flex items-center border border-action-border bg-action-bg px-1.5 py-0.5 align-baseline font-mono text-[11px] font-medium leading-tight text-action hover:border-action hover:bg-action hover:text-white"
+            className="ops-transition mx-0.5 inline-flex items-center rounded-full border border-iris-border bg-iris-bg px-2 py-0.5 align-baseline font-mono text-[11px] font-medium leading-tight text-iris hover:border-iris hover:bg-iris hover:text-white"
             title={`Inspect policy clause ${parsed.display}`}
           >
             {parsed.display}
@@ -109,7 +109,7 @@ function renderInline(
       nodes.push(
         <code
           key={key}
-          className="border border-rule bg-inset px-1 py-0.5 font-mono text-[12px] text-ink"
+          className="rounded-md border border-rule bg-inset px-1.5 py-0.5 font-mono text-[12px] text-ink"
         >
           {token.slice(1, -1)}
         </code>,
