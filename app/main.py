@@ -91,10 +91,15 @@ def create_app() -> FastAPI:
     index_html = FRONTEND_DIST_DIR / "index.html"
     if index_html.is_file():
         dist_root = FRONTEND_DIST_DIR.resolve()
+        no_cache_headers = {
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Pragma": "no-cache",
+            "Expires": "0",
+        }
 
         @app.get("/", include_in_schema=False)
         def serve_spa_root() -> FileResponse:
-            return FileResponse(index_html)
+            return FileResponse(index_html, headers=no_cache_headers)
 
         @app.get("/{full_path:path}", include_in_schema=False)
         def serve_spa_fallback(full_path: str) -> FileResponse:
@@ -107,7 +112,7 @@ def create_app() -> FastAPI:
                 raise HTTPException(status_code=404, detail="Not found.") from exc
             if candidate.is_file():
                 return FileResponse(candidate)
-            return FileResponse(index_html)
+            return FileResponse(index_html, headers=no_cache_headers)
 
     return app
 
